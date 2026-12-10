@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBER ROGUELIKE — NOIR SECTOR // OFFICIAL SITE</title>
+
+  <!-- Retro Pixel & Korean Monospace Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       STRICT MONOCHROME GRAYSCALE NOIR PALETTE (NO COLORED NEON)
+       ========================================================================= */
+    :root {
+      --deep-black: #0A0B0E;
+      --dark-steel: #181B20;
+      --panel-gray: #2B2F36;
+      --btn-face: #6E747F;
+      --btn-hover: #8C929E;
+      --light-highlight: #D5D9E0;
+      --crisp-white: #F2F4F8;
+      --muted-text: #A2A8B3;
+      --border-pixel: 3px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--deep-black);
+      color: var(--crisp-white);
+      font-family: 'Noto Sans KR', 'Malgun Gothic', monospace;
+      overflow-x: hidden;
+      -webkit-font-smoothing: none;
+    }
+
+    /* Full-Screen Pixelated Rain Canvas */
+    #noir-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      /*
+        [CUSTOM BACKGROUND OPTION - CSS]
+        나중에 나노바나나3로 만든 배경 이미지(bg_city.png)를 같은 폴더에 넣고
+        JS의 CUSTOM_BG_SRC에 경로를 지정하면 캔버스 뒤/안에 자동 합성됩니다.
+      */
+    }
+
+    /* Subtle CRT Scanline Overlay (Monochrome) */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(10, 11, 14, 0) 0px,
+          rgba(10, 11, 14, 0) 2px,
+          rgba(10, 11, 14, 0.22) 3px,
+          rgba(10, 11, 14, 0.22) 4px
+        );
+      box-shadow: inset 0 0 90px rgba(10, 11, 14, 0.72);
+    }
+
+    /* Main Layout Wrapper */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* =========================================================================
+       LEFT-SIDE MECHANICAL MENU PANEL
+       ========================================================================= */
+    .left-panel {
+      width: 344px;
+      min-width: 320px;
+      max-width: 360px;
+      min-height: 100vh;
+      background: rgba(24, 27, 32, 0.90);
+      border-right: 3px solid var(--panel-gray);
+      box-shadow:
+        inset -3px 0 0 var(--deep-black),
+        6px 0 28px rgba(10, 11, 14, 0.85);
+      padding: 28px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      backdrop-filter: blur(2px);
+    }
+
+    /* Pixel Corner Rivets on Left Panel */
+    .rivet {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--btn-face);
+      border-top: 2px solid var(--light-highlight);
+      border-left: 2px solid var(--light-highlight);
+      border-right: 2px solid var(--deep-black);
+      border-bottom: 2px solid var(--deep-black);
+      pointer-events: none;
+    }
+    .rivet.tl { top: 10px; left: 10px; }
+    .rivet.tr { top: 10px; right: 10px; }
+    .rivet.bl { bottom: 10px; left: 10px; }
+    .rivet.br { bottom: 10px; right: 10px; }
+
+    /* Brand Header */
+    .brand-header {
+      border: 2px solid var(--panel-gray);
+      background: rgba(10, 11, 14, 0.78);
+      padding: 16px 14px 14px;
+      margin-bottom: 22px;
+      box-shadow:
+        inset 2px 2px 0 var(--deep-black),
+        inset -2px -2px 0 var(--panel-gray);
+    }
+
+    .brand-tag {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--muted-text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-tag::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--crisp-white);
+    }
+
+    .brand-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 23px;
+      line-height: 1.15;
+      color: var(--crisp-white);
+      letter-spacing: 0.04em;
+      text-shadow: 3px 3px 0 var(--deep-black);
+    }
+
+    .brand-sub {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--light-highlight);
+      letter-spacing: 0.06em;
+      border-top: 1px dashed var(--panel-gray);
+      padding-top: 8px;
+    }
+
+    /* =========================================================================
+       EMBOSSED HARDWARE PIXEL BUTTONS (STRICT GRAYSCALE BEVEL)
+       ========================================================================= */
+    .menu-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .hw-btn {
+      position: relative;
+      width: 100%;
+      min-height: 62px;
+      padding: 12px 16px 12px 22px;
+      background-color: var(--btn-face);
+      color: var(--crisp-white);
+      border-top: var(--border-pixel) solid var(--crisp-white);
+      border-left: var(--border-pixel) solid var(--crisp-white);
+      border-right: var(--border-pixel) solid var(--deep-black);
+      border-bottom: var(--border-pixel) solid var(--deep-black);
+      box-shadow: 0 3px 0 rgba(10, 11, 14, 0.85);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+      outline: none;
+      transition: background-color 0.08s steps(2);
+    }
+
+    /* Left Indicator Square Block */
+    .hw-btn .indicator {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+      background-color: var(--panel-gray);
+      border: 2px solid var(--deep-black);
+      box-shadow: inset 1px 1px 0 rgba(242, 244, 248, 0.25);
+    }
+
+    .hw-btn .btn-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 0.05s linear;
+    }
+
+    .hw-btn .btn-en {
+      font-family: 'Silkscreen', monospace;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      color: var(--crisp-white);
+      text-shadow: 2px 2px 0 var(--deep-black);
+    }
+
+    .hw-btn .btn-ko {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--light-highlight);
+      letter-spacing: 0.04em;
+    }
+
+    /* Hover State */
+    .hw-btn:hover,
+    .hw-btn:focus-visible {
+      background-color: var(--btn-hover);
+    }
+
+    .hw-btn:hover .indicator,
+    .hw-btn:focus-visible .indicator {
+      background-color: var(--crisp-white);
+      box-shadow: 0 0 0 1px var(--crisp-white);
+    }
+
+    /* Active / Pressed / Selected State (Sunken Mechanical Click) */
+    .hw-btn:active,
+    .hw-btn.is-active {
+      background-color: var(--panel-gray);
+      border-top: var(--border-pixel) solid var(--deep-black);
+      border-left: var(--border-pixel) solid var(--deep-black);
+      border-right: var(--border-pixel) solid var(--light-highlight);
+      border-bottom: var(--border-pixel) solid var(--light-highlight);
+      box-shadow: inset 2px 2px 0 rgba(10, 11, 14, 0.65);
+    }
+
+    .hw-btn:active .btn-text,
+    .hw-btn.is-active .btn-text {
+      transform: translate(2px, 2px);
+    }
+
+    .hw-btn.is-active .indicator {
+      background-color: var(--crisp-white);
+      border-color: var(--deep-black);
+    }
+
+    /* =========================================================================
+       BOTTOM HARDWARE TOGGLE SWITCHES & FOOTER
+       ========================================================================= */
+    .panel-footer {
+      border-top: 2px solid var(--panel-gray);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hw-toggle {
+      padding: 9px 8px;
+      background: var(--dark-steel);
+      color: var(--light-highlight);
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      border-top: 2px solid var(--light-highlight);
+      border-left: 2px solid var(--light-highlight);
+      border-right: 2px solid var(--deep-black);
+      border-bottom: 2px solid var(--deep-black);
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+    }
+
+    .hw-toggle:hover {
+      background: var(--panel-gray);
+      color: var(--crisp-white);
+    }
+
+    .hw-toggle:active {
+      border-top: 2px solid var(--deep-black);
+      border-left: 2px solid var(--deep-black);
+      border-right: 2px solid var(--light-highlight);
+      border-bottom: 2px solid var(--light-highlight);
+      transform: translate(1px, 1px);
+    }
+
+    .hw-toggle .state-val {
+      color: var(--crisp-white);
+    }
+
+    .copyright {
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      line-height: 1.5;
+      color: var(--muted-text);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    /* =========================================================================
+       RIGHT VIEWPORT AREA & INTERACTIVE CONTENT OVERLAY
+       ========================================================================= */
+    .right-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      pointer-events: none; /* Let rain canvas breathe when overlay is closed */
+    }
+
+    .info-overlay {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+      background: rgba(10, 11, 14, 0.86);
+      border-top: 3px solid var(--light-highlight);
+      border-left: 3px solid var(--light-highlight);
+      border-right: 3px solid var(--panel-gray);
+      border-bottom: 3px solid var(--panel-gray);
+      box-shadow:
+        0 0 0 3px var(--deep-black),
+        12px 12px 0 rgba(10, 11, 14, 0.75);
+      padding: 24px 26px 26px;
+      opacity: 0;
+      transform: translateY(10px);
+      visibility: hidden;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    }
+
+    .info-overlay.is-open {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .overlay-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--panel-gray);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .overlay-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .overlay-kicker {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: var(--muted-text);
+      letter-spacing: 0.1em;
+    }
+
+    .overlay-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 20px;
+      color: var(--crisp-white);
+      text-shadow: 2px 2px 0 var(--deep-black);
+    }
+
+    .close-btn {
+      padding: 8px 14px;
+      background: var(--btn-face);
+      color: var(--crisp-white);
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      border-top: 2px solid var(--crisp-white);
+      border-left: 2px solid var(--crisp-white);
+      border-right: 2px solid var(--deep-black);
+      border-bottom: 2px solid var(--deep-black);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .close-btn:active {
+      background: var(--panel-gray);
+      border-top: 2px solid var(--deep-black);
+      border-left: 2px solid var(--deep-black);
+      border-right: 2px solid var(--light-highlight);
+      border-bottom: 2px solid var(--light-highlight);
+      transform: translate(1px, 1px);
+    }
+
+    /* Overlay Content Typography & Blocks */
+    .overlay-body p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--light-highlight);
+      margin-bottom: 14px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .pixel-card {
+      background: rgba(24, 27, 32, 0.92);
+      border: 2px solid var(--panel-gray);
+      padding: 14px;
+      box-shadow: inset 2px 2px 0 var(--deep-black);
+    }
+
+    .pixel-card h4 {
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      color: var(--crisp-white);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .pixel-card p {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted-text);
+      margin: 0;
+    }
+
+    /* Media Preview Slots */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .media-slot {
+      aspect-ratio: 16 / 9;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          var(--dark-steel) 0px,
+          var(--dark-steel) 8px,
+          #121418 8px,
+          #121418 16px
+        );
+      border: 2px solid var(--btn-face);
+      box-shadow: inset 0 0 0 2px var(--deep-black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .media-slot span {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: var(--crisp-white);
+    }
+
+    .media-slot small {
+      font-size: 11px;
+      color: var(--muted-text);
+    }
+
+    /* Devlog List */
+    .devlog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .devlog-item {
+      background: rgba(24, 27, 32, 0.92);
+      border-left: 4px solid var(--light-highlight);
+      border-top: 1px solid var(--panel-gray);
+      border-right: 1px solid var(--panel-gray);
+      border-bottom: 1px solid var(--panel-gray);
+      padding: 12px 14px;
+    }
+
+    .devlog-meta {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: var(--muted-text);
+      margin-bottom: 4px;
+    }
+
+    .devlog-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--crisp-white);
+      margin-bottom: 4px;
+    }
+
+    .devlog-desc {
+      font-size: 12px;
+      color: var(--light-highlight);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Steam / Demo CTA Box */
+    .steam-box {
+      background: rgba(24, 27, 32, 0.92);
+      border: 2px solid var(--btn-face);
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .steam-btn-disabled {
+      padding: 14px 24px;
+      background: var(--panel-gray);
+      color: var(--light-highlight);
+      font-family: 'Silkscreen', monospace;
+      font-size: 13px;
+      border-top: 3px solid var(--btn-face);
+      border-left: 3px solid var(--btn-face);
+      border-right: 3px solid var(--deep-black);
+      border-bottom: 3px solid var(--deep-black);
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .link-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .link-pill {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: var(--light-highlight);
+      border: 1px solid var(--btn-face);
+      padding: 6px 10px;
+      background: var(--deep-black);
+      text-decoration: none;
+    }
+
+    .link-pill:hover {
+      background: var(--panel-gray);
+      color: var(--crisp-white);
+    }
+
+    /* =========================================================================
+       RESPONSIVE LAYOUT (MOBILE & TABLET)
+       ========================================================================= */
+    @media (max-width: 860px) {
+      .app-shell {
+        flex-direction: column;
+      }
+
+      .left-panel {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        min-height: auto;
+        border-right: none;
+        border-bottom: 3px solid var(--panel-gray);
+        padding: 20px 16px 16px;
+      }
+
+      .menu-nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .hw-btn {
+        min-height: 54px;
+        padding: 10px 12px;
+      }
+
+      .hw-btn .btn-en {
+        font-size: 12px;
+      }
+
+      .right-stage {
+        padding: 16px;
+        min-height: 44vh;
+        align-items: flex-start;
+      }
+
+      .media-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Screen Procedural Pixel-Art Rainy Noir City Canvas (NO Character) -->
+  <canvas id="noir-canvas" aria-label="비 내리는 흑백 누아르 도시 배경"></canvas>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Left Mechanical Menu Panel -->
+    <aside class="left-panel" aria-label="사이트 메인 메뉴">
+      <span class="rivet tl" aria-hidden="true"></span>
+      <span class="rivet tr" aria-hidden="true"></span>
+      <span class="rivet bl" aria-hidden="true"></span>
+      <span class="rivet br" aria-hidden="true"></span>
+
+      <div>
+        <header class="brand-header">
+          <div class="brand-tag">NOIR SECTOR // OFFICIAL SITE</div>
+          <h1 class="brand-title">CYBER<br>ROGUELIKE</h1>
+          <div class="brand-sub">2D PIXEL ACTION · MONOCHROME EDITION</div>
+        </header>
+
+        <nav class="menu-nav" aria-label="주요 메뉴">
+          <button type="button" class="hw-btn" data-section="info" aria-expanded="false">
+            <span class="indicator" aria-hidden="true"></span>
+            <span class="btn-text">
+              <span class="btn-en">GAME INFO</span>
+              <span class="btn-ko">게임 소개</span>
+            </span>
+          </button>
+
+          <button type="button" class="hw-btn" data-section="media" aria-expanded="false">
+            <span class="indicator" aria-hidden="true"></span>
+            <span class="btn-text">
+              <span class="btn-en">MEDIA</span>
+              <span class="btn-ko">미디어</span>
+            </span>
+          </button>
+
+          <button type="button" class="hw-btn" data-section="devlog" aria-expanded="false">
+            <span class="indicator" aria-hidden="true"></span>
+            <span class="btn-text">
+              <span class="btn-en">DEVLOG</span>
+              <span class="btn-ko">개발일지</span>
+            </span>
+          </button>
+
+          <button type="button" class="hw-btn" data-section="steam" aria-expanded="false">
+            <span class="indicator" aria-hidden="true"></span>
+            <span class="btn-text">
+              <span class="btn-en">STEAM / DEMO</span>
+              <span class="btn-ko">스팀 페이지</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <footer class="panel-footer">
+        <div class="toggle-row">
+          <button type="button" id="toggle-rain" class="hw-toggle" aria-pressed="true">
+            RAIN: <span class="state-val">HEAVY</span>
+          </button>
+          <button type="button" id="toggle-parallax" class="hw-toggle" aria-pressed="true">
+            PARALLAX: <span class="state-val">ON</span>
+          </button>
+        </div>
+        <div class="copyright">© 2026 CYBER ROGUELIKE · HOSTED ON GITHUB PAGES</div>
+      </footer>
+    </aside>
+
+    <!-- Right Stage: Open Rainy City by Default, Overlay Panel on Menu Click -->
+    <main class="right-stage">
+      <section id="info-overlay" class="info-overlay" role="dialog" aria-modal="false" aria-hidden="true">
+        <div class="overlay-header">
+          <div class="overlay-title-wrap">
+            <span id="overlay-kicker" class="overlay-kicker">SECTOR // DATA</span>
+            <h2 id="overlay-title" class="overlay-title">GAME INFO</h2>
+          </div>
+          <button type="button" id="close-overlay" class="close-btn">[X] CLOSE</button>
+        </div>
+        <div id="overlay-body" class="overlay-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONTENT DATA FOR RIGHT-SIDE OVERLAY PANEL
+       ========================================================================= */
+    const SECTIONS = {
+      info: {
+        kicker: 'ARCHIVE 01 // SYNOPSIS',
+        title: 'GAME INFO',
+        html: `
+          <p>
+            자원이 고갈된 <strong>하층 거점</strong>에서 출발해, 상층을 독점한
+            <strong>'마더 AI'</strong>를 향해 돌파하는 2D 도트 액션 로그라이크입니다.
+            비 내리는 흑백 누아르 사이버펑크 도시 속에서 매 회차 새로운 빌드를 조합하세요.
+          </p>
+          <div class="feature-grid">
+            <div class="pixel-card">
+              <h4>KATANA &amp; PISTOL</h4>
+              <p>근접 카타나 베기와 원거리 권총 사격, 그리고 적의 탄환을 되받아치는 0.2초 저스트 패링 전투.</p>
+            </div>
+            <div class="pixel-card">
+              <h4>BLIND FUSION DRAW</h4>
+              <p>강화 2장 + 약화 1장이 뒤집혀 섞이는 블라인드 퓨전 드로우. 리스크를 감수하고 다음 스테이지를 돌파하세요.</p>
+            </div>
+            <div class="pixel-card">
+              <h4>NOIR PIXEL ART</h4>
+              <p>불필요한 색을 덜어낸 3색 흑백 누아르 톤과 절제된 하드웨어 UI로 완성한 묵직한 타격감.</p>
+            </div>
+          </div>
+        `
+      },
+      media: {
+        kicker: 'ARCHIVE 02 // VISUALS',
+        title: 'MEDIA',
+        html: `
+          <p>인게임 도트 전투 캡처 및 트레일러 영상이 순차적으로 공개될 예정입니다.</p>
+          <div class="media-grid">
+            <div class="media-slot">
+              <span>COMING SOON</span>
+              <small>IN-GAME CAPTURE // COMBAT &amp; PARRY</small>
+            </div>
+            <div class="media-slot">
+              <span>COMING SOON</span>
+              <small>IN-GAME CAPTURE // LOWER HUB</small>
+            </div>
+            <div class="media-slot">
+              <span>COMING SOON</span>
+              <small>IN-GAME CAPTURE // BOSS KONG-2</small>
+            </div>
+            <div class="media-slot">
+              <span>COMING SOON</span>
+              <small>TEASER TRAILER // NOIR SECTOR</small>
+            </div>
+          </div>
+        `
+      },
+      devlog: {
+        kicker: 'ARCHIVE 03 // BUILD LOGS',
+        title: 'DEVLOG',
+        html: `
+          <div class="devlog-list">
+            <article class="devlog-item">
+              <div class="devlog-meta">BUILD v0.5 · 2026.12</div>
+              <div class="devlog-title">전투 시스템 &amp; 0.2초 패링 판정 고도화</div>
+              <p class="devlog-desc">카타나 근접 콤보, 원거리 탄환 반사 판정 및 자동 QA 검증 스위트 통합 완료.</p>
+            </article>
+            <article class="devlog-item">
+              <div class="devlog-meta">BUILD v0.4 · 2026.11</div>
+              <div class="devlog-title">3색 흑백 누아르 아트 디렉션 확정</div>
+              <p class="devlog-desc">하드웨어 양각 버튼 UI 및 128×128 도트 보스(KONG-2) 흑백 톤 테스트 반영.</p>
+            </article>
+            <article class="devlog-item">
+              <div class="devlog-meta">BUILD v0.3 · 2026.10</div>
+              <div class="devlog-title">하층 거점(Hub) 및 전용 레벨 소통툴 구축</div>
+              <p class="devlog-desc">상점·리퍼닥·상층 승강기 동선 설계 및 JSON 기반 맵 에디터 연동 완료.</p>
+            </article>
+          </div>
+        `
+      },
+      steam: {
+        kicker: 'ARCHIVE 04 // STOREFRONT',
+        title: 'STEAM / DEMO',
+        html: `
+          <div class="steam-box">
+            <p style="margin:0;">
+              <strong>CYBER ROGUELIKE</strong>의 Steam 상점 페이지와 플레이 가능한 첫 데모 빌드를 준비 중입니다.
+            </p>
+            <button type="button" class="steam-btn-disabled" disabled>
+              ADD TO WISHLIST (SOON)
+            </button>
+            <div class="link-pills">
+              <a class="link-pill" href="#steam" onclick="return false;">STEAM STORE (TBA)</a>
+              <a class="link-pill" href="#demo" onclick="return false;">PLAYABLE DEMO (TBA)</a>
+              <a class="link-pill" href="#press" onclick="return false;">PRESS KIT (TBA)</a>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    /* =========================================================================
+       2. MENU INTERACTION & OVERLAY CONTROLLER
+       ========================================================================= */
+    const menuButtons = Array.from(document.querySelectorAll('.hw-btn[data-section]'));
+    const overlayEl = document.getElementById('info-overlay');
+    const overlayKicker = document.getElementById('overlay-kicker');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayBody = document.getElementById('overlay-body');
+    const closeBtn = document.getElementById('close-overlay');
+
+    let activeSectionKey = null;
+
+    function closeOverlay() {
+      activeSectionKey = null;
+      overlayEl.classList.remove('is-open');
+      overlayEl.setAttribute('aria-hidden', 'true');
+      menuButtons.forEach((btn) => {
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function openSection(key) {
+      if (activeSectionKey === key) {
+        closeOverlay();
+        return;
+      }
+      const data = SECTIONS[key];
+      if (!data) return;
+
+      activeSectionKey = key;
+      overlayKicker.textContent = data.kicker;
+      overlayTitle.textContent = data.title;
+      overlayBody.innerHTML = data.html;
+
+      overlayEl.classList.add('is-open');
+      overlayEl.setAttribute('aria-hidden', 'false');
+
+      menuButtons.forEach((btn) => {
+        const isCurrent = btn.dataset.section === key;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-expanded', String(isCurrent));
+      });
+    }
+
+    menuButtons.forEach((btn) => {
+      btn.addEventListener('click', () => openSection(btn.dataset.section));
+    });
+
+    closeBtn.addEventListener('click', closeOverlay);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeSectionKey) {
+        closeOverlay();
+      }
+    });
+
+    /* =========================================================================
+       3. HARDWARE TOGGLE SWITCHES (RAIN INTENSITY & PARALLAX)
+       ========================================================================= */
+    const state = {
+      heavyRain: true,
+      parallaxEnabled: true,
+      targetMouseX: 0,
+      targetMouseY: 0,
+      smoothMouseX: 0,
+      smoothMouseY: 0
+    };
+
+    const rainToggleBtn = document.getElementById('toggle-rain');
+    const parallaxToggleBtn = document.getElementById('toggle-parallax');
+
+    rainToggleBtn.addEventListener('click', () => {
+      state.heavyRain = !state.heavyRain;
+      rainToggleBtn.setAttribute('aria-pressed', String(state.heavyRain));
+      rainToggleBtn.querySelector('.state-val').textContent = state.heavyRain ? 'HEAVY' : 'LIGHT';
+      initRainDrops();
+    });
+
+    parallaxToggleBtn.addEventListener('click', () => {
+      state.parallaxEnabled = !state.parallaxEnabled;
+      parallaxToggleBtn.setAttribute('aria-pressed', String(state.parallaxEnabled));
+      parallaxToggleBtn.querySelector('.state-val').textContent = state.parallaxEnabled ? 'ON' : 'OFF';
+      if (!state.parallaxEnabled) {
+        state.targetMouseX = 0;
+        state.targetMouseY = 0;
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!state.parallaxEnabled) return;
+      state.targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      state.targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    /* =========================================================================
+       4. PROCEDURAL PIXEL-ART RAINY NOIR CITY CANVAS (60FPS, NO CHARACTER)
+       ========================================================================= */
+    const canvas = document.getElementById('noir-canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    /*
+      [CUSTOM BACKGROUND PNG HOOK]
+      나중에 나노바나나3로 생성한 비 오는 배경(예: 'bg_city.png')을
+      index.html과 같은 폴더에 두고 아래 값을 'bg_city.png'로 바꾸면
+      절차적 도시 배경 대신 해당 PNG 위에 실시간 비와 패럴랙스가 입혀집니다.
+    */
+    const CUSTOM_BG_SRC = '';
+    let customBgImg = null;
+    if (CUSTOM_BG_SRC) {
+      const img = new Image();
+      img.onload = () => { customBgImg = img; };
+      img.src = CUSTOM_BG_SRC;
+    }
+
+    // Low-res pixel buffer scale for authentic crisp pixel-art look
+    const PIXEL_SCALE = 3;
+    let pw = 320;
+    let ph = 180;
+
+    // Scene data
+    let farBuildings = [];
+    let midBuildings = [];
+    let rainDrops = [];
+    let splashes = [];
+    let ripples = [];
+    let lightningAlpha = 0;
+    let nextLightningTimer = 240;
+
+    function seededRand(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function buildCityscape() {
+      const rand = seededRand(20261210);
+      farBuildings = [];
+      midBuildings = [];
+
+      // Layer 1: Far Megastructures & Brutalist Towers
+      let x = -24;
+      while (x < pw + 36) {
+        const w = Math.floor(14 + rand() * 26);
+        const h = Math.floor(ph * (0.34 + rand() * 0.42));
+        const hasAntenna = rand() > 0.45;
+        const antennaH = hasAntenna ? Math.floor(8 + rand() * 18) : 0;
+        const windows = [];
+        for (let wy = ph - h + 6; wy < ph - 26; wy += 5) {
+          for (let wx = x + 3; wx < x + w - 3; wx += 4) {
+            if (rand() > 0.78) {
+              windows.push({
+                x: wx,
+                y: wy,
+                bright: rand() > 0.65 ? '#D5D9E0' : '#6E747F'
+              });
+            }
+          }
+        }
+        farBuildings.push({ x, w, h, antennaH, windows });
+        x += w + Math.floor(rand() * 5 - 1);
+      }
+
+      // Layer 2: Mid-ground Industrial Buildings & Monochrome Billboards
+      x = -32;
+      while (x < pw + 48) {
+        const w = Math.floor(18 + rand() * 34);
+        const h = Math.floor(ph * (0.20 + rand() * 0.34));
+        const hasBillboard = rand() > 0.68 && w >= 22;
+        const billboardW = hasBillboard ? Math.min(w - 6, 18) : 0;
+        const billboardH = hasBillboard ? 7 : 0;
+        const windows = [];
+        for (let wy = ph - h + 5; wy < ph - 18; wy += 6) {
+          for (let wx = x + 3; wx < x + w - 4; wx += 5) {
+            if (rand() > 0.72) {
+              windows.push({
+                x: wx,
+                y: wy,
+                bright: rand() > 0.75 ? '#F2F4F8' : '#8C929E'
+              });
+            }
+          }
+        }
+        midBuildings.push({ x, w, h, hasBillboard, billboardW, billboardH, windows });
+        x += w + Math.floor(rand() * 8 - 2);
+      }
+    }
+
+    function initRainDrops() {
+      rainDrops = [];
+      const count = state.heavyRain ? Math.floor(pw * 0.62) : Math.floor(pw * 0.28);
+      for (let i = 0; i < count; i++) {
+        const depth = i % 3; // 0: far, 1: mid, 2: near
+        rainDrops.push({
+          x: Math.random() * (pw + 40) - 20,
+          y: Math.random() * ph,
+          depth,
+          speed: depth === 0 ? 1.5 + Math.random() * 0.5 : depth === 1 ? 2.6 + Math.random() * 0.8 : 4.2 + Math.random() * 1.1,
+          len: depth === 0 ? 4 : depth === 1 ? 7 : 11
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      pw = Math.max(240, Math.ceil(window.innerWidth / PIXEL_SCALE));
+      ph = Math.max(150, Math.ceil(window.innerHeight / PIXEL_SCALE));
+      canvas.width = pw;
+      canvas.height = ph;
+      ctx.imageSmoothingEnabled = false;
+      buildCityscape();
+      initRainDrops();
+    }
+
+    function spawnSplash(x, y) {
+      for (let i = 0; i < 2; i++) {
+        splashes.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -(0.6 + Math.random() * 1.1),
+          life: 10 + Math.floor(Math.random() * 8)
+        });
+      }
+      if (Math.random() > 0.55) {
+        ripples.push({
+          x,
+          y: y + Math.floor(Math.random() * 6),
+          r: 1,
+          maxR: 4 + Math.floor(Math.random() * 5),
+          life: 18
+        });
+      }
+    }
+
+    function drawFrame() {
+      // Smoothly interpolate parallax offset
+      state.smoothMouseX += (state.targetMouseX - state.smoothMouseX) * 0.06;
+      state.smoothMouseY += (state.targetMouseY - state.smoothMouseY) * 0.06;
+
+      const px = state.parallaxEnabled ? state.smoothMouseX : 0;
+      const py = state.parallaxEnabled ? state.smoothMouseY : 0;
+
+      // Occasional subtle monochrome lightning flash
+      nextLightningTimer--;
+      if (nextLightningTimer <= 0) {
+        lightningAlpha = 0.22;
+        nextLightningTimer = 260 + Math.floor(Math.random() * 340);
+      }
+      if (lightningAlpha > 0) {
+        lightningAlpha = Math.max(0, lightningAlpha - 0.016);
+      }
+
+      // 1. Overcast Noir Sky & Distant Mist
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, ph);
+      skyGrad.addColorStop(0, '#0A0B0E');
+      skyGrad.addColorStop(0.58, '#181B20');
+      skyGrad.addColorStop(1, '#2B2F36');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, pw, ph);
+
+      if (lightningAlpha > 0) {
+        ctx.fillStyle = `rgba(242, 244, 248, ${lightningAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, pw, ph);
+      }
+
+      if (customBgImg) {
+        // Draw user's custom Nano Banana 3 background PNG with subtle parallax
+        const ox = Math.round(-px * 8);
+        const oy = Math.round(-py * 4);
+        ctx.drawImage(customBgImg, ox - 8, oy - 4, pw + 16, ph + 8);
+      } else {
+        // 2. Far Megastructures (Slow Parallax)
+        const farOx = Math.round(-px * 5);
+        const farOy = Math.round(-py * 2);
+        for (const b of farBuildings) {
+          const bx = b.x + farOx;
+          const by = ph - b.h + farOy;
+          ctx.fillStyle = '#14171C';
+          ctx.fillRect(bx, by, b.w, b.h + 10);
+          ctx.fillStyle = '#1E2229';
+          ctx.fillRect(bx, by, b.w, 1);
+
+          if (b.antennaH > 0) {
+            ctx.fillStyle = '#2B2F36';
+            ctx.fillRect(bx + Math.floor(b.w / 2), by - b.antennaH, 1, b.antennaH);
+            ctx.fillStyle = '#8C929E';
+            ctx.fillRect(bx + Math.floor(b.w / 2), by - b.antennaH, 1, 1);
+          }
+
+          for (const w of b.windows) {
+            ctx.fillStyle = w.bright;
+            ctx.fillRect(w.x + farOx, w.y + farOy, 1, 2);
+          }
+        }
+
+        // Distant Atmospheric Mist Band
+        ctx.fillStyle = 'rgba(43, 47, 54, 0.24)';
+        ctx.fillRect(0, Math.floor(ph * 0.56), pw, Math.floor(ph * 0.26));
+
+        // 3. Elevated Rail / Bridge Silhouette
+        const railY = Math.floor(ph * 0.72) + Math.round(-py * 3);
+        ctx.fillStyle = '#101216';
+        ctx.fillRect(0, railY, pw, 4);
+        ctx.fillStyle = '#2B2F36';
+        ctx.fillRect(0, railY, pw, 1);
+        for (let sx = (Math.round(-px * 8) % 28); sx < pw; sx += 28) {
+          ctx.fillStyle = '#101216';
+          ctx.fillRect(sx, railY + 4, 3, ph - railY);
+        }
+
+        // 4. Mid-Ground Industrial Buildings (Medium Parallax)
+        const midOx = Math.round(-px * 10);
+        const midOy = Math.round(-py * 4);
+        for (const b of midBuildings) {
+          const bx = b.x + midOx;
+          const by = ph - b.h + midOy;
+          ctx.fillStyle = '#0D0F13';
+          ctx.fillRect(bx, by, b.w, b.h + 12);
+          ctx.fillStyle = '#2B2F36';
+          ctx.fillRect(bx, by, b.w, 1);
+          ctx.fillRect(bx, by, 1, b.h);
+
+          if (b.hasBillboard) {
+            const bbx = bx + 3;
+            const bby = by - b.billboardH - 3;
+            ctx.fillStyle = '#2B2F36';
+            ctx.fillRect(bbx + 2, bby + b.billboardH, 1, 3);
+            ctx.fillRect(bbx + b.billboardW - 3, bby + b.billboardH, 1, 3);
+            ctx.fillStyle = '#181B20';
+            ctx.fillRect(bbx, bby, b.billboardW, b.billboardH);
+            ctx.strokeStyle = '#6E747F';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(bbx + 0.5, bby + 0.5, b.billboardW - 1, b.billboardH - 1);
+            ctx.fillStyle = '#D5D9E0';
+            ctx.fillRect(bbx + 2, bby + 3, b.billboardW - 4, 1);
+          }
+
+          for (const w of b.windows) {
+            ctx.fillStyle = w.bright;
+            ctx.fillRect(w.x + midOx, w.y + midOy, 2, 2);
+          }
+        }
+      }
+
+      // 5. Foreground Wet Rooftop / Street Ledge (Fast Parallax)
+      const ledgeH = 14;
+      const ledgeY = ph - ledgeH + Math.round(-py * 2);
+      ctx.fillStyle = '#0A0B0E';
+      ctx.fillRect(0, ledgeY, pw, ledgeH + 10);
+      ctx.fillStyle = '#6E747F';
+      ctx.fillRect(0, ledgeY, pw, 1);
+      ctx.fillStyle = '#2B2F36';
+      ctx.fillRect(0, ledgeY + 1, pw, 2);
+
+      // Puddle Ripples on Ledge
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 0.22;
+        rp.life--;
+        const alpha = Math.max(0, rp.life / 18) * 0.55;
+        ctx.fillStyle = `rgba(213, 217, 224, ${alpha.toFixed(2)})`;
+        ctx.fillRect(Math.round(rp.x - rp.r), Math.round(rp.y), Math.round(rp.r * 2), 1);
+        if (rp.life <= 0 || rp.r >= rp.maxR) {
+          ripples.splice(i, 1);
+        }
+      }
+
+      // 6. Multi-Depth Diagonal Pixel Rain
+      const windX = state.heavyRain ? -0.95 : -0.55;
+      for (const d of rainDrops) {
+        d.x += windX * (d.depth + 1) * 0.45;
+        d.y += d.speed;
+
+        if (d.y >= ledgeY) {
+          if (d.depth >= 1 && Math.random() > (state.heavyRain ? 0.55 : 0.75)) {
+            spawnSplash(d.x, ledgeY);
+          }
+          d.y = -d.len - Math.random() * 20;
+          d.x = Math.random() * (pw + 40) - 10;
+        }
+        if (d.x < -15) d.x = pw + 15;
+
+        const color =
+          d.depth === 0 ? 'rgba(110, 116, 127, 0.35)' :
+          d.depth === 1 ? 'rgba(213, 217, 224, 0.55)' :
+                          'rgba(242, 244, 248, 0.80)';
+
+        ctx.fillStyle = color;
+        const steps = d.len;
+        for (let s = 0; s < steps; s++) {
+          const rx = Math.round(d.x + s * (windX * 0.25));
+          const ry = Math.round(d.y - s);
+          ctx.fillRect(rx, ry, 1, 1);
+        }
+      }
+
+      // 7. Raindrop Splash Particles
+      for (let i = splashes.length - 1; i >= 0; i--) {
+        const sp = splashes[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.14;
+        sp.life--;
+        ctx.fillStyle = sp.life > 5 ? '#D5D9E0' : '#6E747F';
+        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 1, 1);
+        if (sp.life <= 0 || sp.y > ledgeY + 2) {
+          splashes.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+      resizeCanvas();
+      requestAnimationFrame(drawFrame);
+    };
+  </script>
+</body>
+</html>
