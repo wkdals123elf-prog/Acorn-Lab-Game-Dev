@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CYBER ROGUELIKE — NOIR SECTOR // OFFICIAL SITE</title>
+  <title>CYBER ROGUELIKE — ACORN LAB // OFFICIAL SITE</title>
 
   <!-- Retro Pixel & Korean Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,26 +12,28 @@
 
   <style>
     /* =========================================================================
-       STRICT 3-COLOR MONOCHROME NOIR PALETTE
-       Deep Black: #0A0B0E | Mid Slate Gray: #7C828D | Crisp Off-White: #F2F4F8
+       STRICT MONOCHROME GRAYSCALE HARDWARE PALETTE
+       Deep Black: #0A0B0E | Dark Slate: #14161B / #1E2128
+       Mid-Grey: #6E7480 (Hover #858C99) | Light Grey: #B8BEC9 | Off-White: #F2F4F8
        ========================================================================= */
     :root {
       --deep-black: #0A0B0E;
-      --sidebar-bg: #0D0F14;
-      --border-steel: #2A2E37;
-      --panel-dark: #161920;
-      --slate-gray: #7C828D;
-      --slate-hover: #9096A1;
-      --slate-pressed: #525760;
+      --slate-dark: #14161B;
+      --slate-panel: #1E2128;
+      --slate-line: #2E333D;
+      --mid-grey: #6E7480;
+      --mid-grey-hover: #858C99;
+      --mid-grey-pressed: #4D525B;
+      --light-grey: #B8BEC9;
       --off-white: #F2F4F8;
-      --muted-gray: #A6ACB8;
-      --bevel-size: 3px;
+      --bevel: 2px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      border-radius: 0 !important;
     }
 
     html, body {
@@ -39,31 +41,61 @@
       height: 100vh;
       background-color: var(--deep-black);
       color: var(--off-white);
-      font-family: 'Noto Sans KR', 'Malgun Gothic', monospace;
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
       overflow: hidden;
       -webkit-font-smoothing: none;
     }
 
+    /* Fullscreen Background Canvas behind UI */
+    #noir-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Subtle Scanline & Hardware Vignette Texture Overlay */
+    .scanline-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(10, 11, 14, 0.16) 0px,
+          rgba(10, 11, 14, 0.16) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      box-shadow: inset 0 0 90px rgba(10, 11, 14, 0.78);
+    }
+
     /* Main Split Shell */
     .app-shell {
+      position: relative;
+      z-index: 2;
       display: flex;
       width: 100vw;
       height: 100vh;
-      background-color: var(--deep-black);
     }
 
     /* =========================================================================
-       LEFT SIDEBAR (~320px, Mechanical Hardware Panel)
+       LEFT HARDWARE MENU PANEL (330px on Desktop)
        ========================================================================= */
     .sidebar {
       position: relative;
-      width: 320px;
-      min-width: 320px;
+      width: 330px;
+      min-width: 330px;
       height: 100vh;
-      background-color: var(--sidebar-bg);
-      border-right: 2px solid var(--border-steel);
-      box-shadow: 4px 0 24px rgba(10, 11, 14, 0.9);
-      padding: 26px 20px 18px;
+      background-color: rgba(20, 22, 27, 0.96);
+      border-right: var(--bevel) solid var(--slate-line);
+      box-shadow: 6px 0 28px rgba(10, 11, 14, 0.92);
+      padding: 24px 20px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -71,145 +103,179 @@
       flex-shrink: 0;
     }
 
-    /* Subtle Pixel Corner Bolts in 4 Corners */
-    .bolt {
+    /* Corner Rivets */
+    .rivet {
       position: absolute;
-      width: 7px;
-      height: 7px;
-      background-color: var(--slate-gray);
+      width: 6px;
+      height: 6px;
+      background-color: var(--mid-grey);
       border-top: 1px solid var(--off-white);
       border-left: 1px solid var(--off-white);
       border-right: 1px solid var(--deep-black);
       border-bottom: 1px solid var(--deep-black);
       pointer-events: none;
     }
-    .bolt.tl { top: 9px; left: 9px; }
-    .bolt.tr { top: 9px; right: 9px; }
-    .bolt.bl { bottom: 9px; left: 9px; }
-    .bolt.br { bottom: 9px; right: 9px; }
+    .rivet.tl { top: 8px; left: 8px; }
+    .rivet.tr { top: 8px; right: 8px; }
+    .rivet.bl { bottom: 8px; left: 8px; }
+    .rivet.br { bottom: 8px; right: 8px; }
 
-    /* Top Header Block */
-    .brand-header {
-      padding-bottom: 18px;
+    /* Header Box */
+    .brand-box {
+      background-color: var(--slate-panel);
+      border-top: var(--bevel) solid var(--light-grey);
+      border-left: var(--bevel) solid var(--light-grey);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
+      padding: 16px 14px;
       margin-bottom: 20px;
-      border-bottom: 2px solid var(--border-steel);
     }
 
-    .brand-tag {
+    .brand-sector {
       font-family: 'Silkscreen', monospace;
       font-size: 10px;
-      letter-spacing: 0.1em;
-      color: var(--muted-gray);
-      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+      color: var(--light-grey);
+      margin-bottom: 8px;
     }
 
     .brand-title {
       font-family: 'Silkscreen', monospace;
-      font-size: 24px;
+      font-size: 23px;
       line-height: 1.12;
       color: var(--off-white);
-      letter-spacing: 0.04em;
-      text-shadow: 3px 3px 0 var(--deep-black);
+      letter-spacing: 0.03em;
+      text-shadow: 2px 2px 0 var(--deep-black);
+      margin-bottom: 8px;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--light-grey);
+      letter-spacing: 0.03em;
       margin-bottom: 10px;
     }
 
-    .brand-sub {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--slate-gray);
+    .studio-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      background-color: var(--deep-black);
+      border: 1px solid var(--mid-grey);
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: var(--off-white);
+      letter-spacing: 0.08em;
     }
 
     /* =========================================================================
-       4 VERTICAL EMBOSSED HARDWARE BUTTONS
+       4 TACTILE BEVELED HARDWARE BUTTONS
        ========================================================================= */
     .menu-nav {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .hw-btn {
       position: relative;
       width: 100%;
-      min-height: 62px;
-      padding: 12px 16px 12px 18px;
-      background-color: var(--slate-gray);
+      min-height: 60px;
+      padding: 11px 14px 11px 16px;
+      background-color: var(--mid-grey);
       color: var(--off-white);
-      border-top: var(--bevel-size) solid var(--off-white);
-      border-left: var(--bevel-size) solid var(--off-white);
-      border-right: var(--bevel-size) solid var(--deep-black);
-      border-bottom: var(--bevel-size) solid var(--deep-black);
+      border-top: var(--bevel) solid var(--off-white);
+      border-left: var(--bevel) solid var(--off-white);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
       box-shadow: 0 3px 0 var(--deep-black);
       cursor: pointer;
       text-align: left;
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 10px;
       user-select: none;
       outline: none;
-      transition: background-color 0.08s steps(2);
     }
 
-    /* Small Recessed Square Indicator LED Box */
-    .hw-btn .led-box {
+    .hw-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    /* Monochrome Indicator Square */
+    .indicator-sq {
       width: 11px;
       height: 11px;
       flex-shrink: 0;
-      background-color: var(--panel-dark);
-      border-top: 2px solid var(--deep-black);
-      border-left: 2px solid var(--deep-black);
+      background-color: var(--slate-dark);
+      border-top: var(--bevel) solid var(--deep-black);
+      border-left: var(--bevel) solid var(--deep-black);
       border-right: 1px solid var(--off-white);
       border-bottom: 1px solid var(--off-white);
-      transition: background-color 0.08s linear;
     }
 
-    .hw-btn .btn-labels {
+    .btn-labels {
       display: flex;
       flex-direction: column;
       gap: 2px;
-      transition: transform 0.05s linear;
     }
 
-    .hw-btn .btn-en {
+    .btn-en {
       font-family: 'Silkscreen', monospace;
-      font-size: 15px;
-      letter-spacing: 0.04em;
+      font-size: 14px;
+      letter-spacing: 0.03em;
       color: var(--off-white);
       text-shadow: 2px 2px 0 var(--deep-black);
     }
 
-    .hw-btn .btn-ko {
+    .btn-ko {
       font-size: 11px;
       font-weight: 700;
       color: var(--deep-black);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
-    /* Hover State: Slight Brightness Shift */
+    /* Live Devlog Counter Badge */
+    .count-badge {
+      padding: 3px 7px;
+      background-color: var(--slate-dark);
+      color: var(--off-white);
+      border-top: 1px solid var(--deep-black);
+      border-left: 1px solid var(--deep-black);
+      border-right: 1px solid var(--off-white);
+      border-bottom: 1px solid var(--off-white);
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* Hover */
     .hw-btn:hover,
     .hw-btn:focus-visible {
-      background-color: var(--slate-hover);
+      background-color: var(--mid-grey-hover);
     }
 
-    .hw-btn:hover .led-box,
-    .hw-btn:focus-visible .led-box {
+    .hw-btn:hover .indicator-sq,
+    .hw-btn:focus-visible .indicator-sq {
       background-color: var(--off-white);
     }
 
-    /* Active / Pressed State: Inverted Inset Bevel */
+    /* Active / Pressed Inward with Inverted Bevels */
     .hw-btn:active,
     .hw-btn.is-active {
-      background-color: var(--slate-pressed);
-      border-top: var(--bevel-size) solid var(--deep-black);
-      border-left: var(--bevel-size) solid var(--deep-black);
-      border-right: var(--bevel-size) solid var(--off-white);
-      border-bottom: var(--bevel-size) solid var(--off-white);
-      box-shadow: inset 2px 2px 0 rgba(10, 11, 14, 0.7);
+      background-color: var(--mid-grey-pressed);
+      border-top: var(--bevel) solid var(--deep-black);
+      border-left: var(--bevel) solid var(--deep-black);
+      border-right: var(--bevel) solid var(--off-white);
+      border-bottom: var(--bevel) solid var(--off-white);
+      box-shadow: inset 2px 2px 0 rgba(10, 11, 14, 0.75);
     }
 
-    .hw-btn:active .btn-labels,
-    .hw-btn.is-active .btn-labels {
+    .hw-btn:active .hw-btn-left,
+    .hw-btn.is-active .hw-btn-left {
       transform: translate(2px, 2px);
     }
 
@@ -218,229 +284,509 @@
       color: var(--off-white);
     }
 
-    .hw-btn.is-active .led-box {
+    .hw-btn.is-active .indicator-sq {
       background-color: var(--off-white);
     }
 
     /* =========================================================================
-       BOTTOM SIDEBAR CONTROLS & FOOTER
+       BOTTOM CONTROLS & FOOTER
        ========================================================================= */
     .sidebar-footer {
-      border-top: 2px solid var(--border-steel);
+      border-top: var(--bevel) solid var(--slate-line);
       padding-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
-    .toggle-grid {
+    .toggle-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .hw-toggle {
+    .hw-mini-btn {
       padding: 9px 6px;
-      background-color: var(--panel-dark);
-      color: var(--muted-gray);
+      background-color: var(--slate-panel);
+      color: var(--light-grey);
       font-family: 'Silkscreen', monospace;
       font-size: 10px;
       letter-spacing: 0.02em;
-      border-top: 2px solid var(--slate-gray);
-      border-left: 2px solid var(--slate-gray);
-      border-right: 2px solid var(--deep-black);
-      border-bottom: 2px solid var(--deep-black);
+      border-top: var(--bevel) solid var(--off-white);
+      border-left: var(--bevel) solid var(--off-white);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
       cursor: pointer;
       text-align: center;
       user-select: none;
     }
 
-    .hw-toggle:hover {
-      background-color: var(--border-steel);
+    .hw-mini-btn:hover {
+      background-color: var(--mid-grey);
       color: var(--off-white);
     }
 
-    .hw-toggle:active {
-      border-top: 2px solid var(--deep-black);
-      border-left: 2px solid var(--deep-black);
-      border-right: 2px solid var(--slate-gray);
-      border-bottom: 2px solid var(--slate-gray);
+    .hw-mini-btn:active {
+      border-top: var(--bevel) solid var(--deep-black);
+      border-left: var(--bevel) solid var(--deep-black);
+      border-right: var(--bevel) solid var(--off-white);
+      border-bottom: var(--bevel) solid var(--off-white);
       transform: translate(1px, 1px);
     }
 
-    .hw-toggle .val {
+    .hw-mini-btn .val {
       color: var(--off-white);
     }
 
     .copyright {
       font-family: 'Silkscreen', monospace;
       font-size: 9px;
-      line-height: 1.5;
-      color: var(--slate-gray);
+      line-height: 1.55;
+      color: var(--light-grey);
       text-align: center;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
     /* =========================================================================
-       RIGHT MAIN VIEWPORT (CANVAS + DISMISSIBLE MODAL OVERLAY)
+       RIGHT VIEWPORT & MONOCHROME HARDWARE OVERLAY DRAWER/PANEL
        ========================================================================= */
     .viewport {
       position: relative;
       flex: 1;
       height: 100vh;
       overflow: hidden;
-      background-color: var(--deep-black);
     }
 
-    #noir-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    /* Subtle Monochrome Vignette */
-    .viewport-vignette {
+    /* Backdrop over right viewport only (keeps left menu visible & clickable) */
+    .drawer-backdrop {
       position: absolute;
       inset: 0;
-      pointer-events: none;
-      box-shadow: inset 0 0 80px rgba(10, 11, 14, 0.7);
-      z-index: 1;
-    }
-
-    /* Click-Outside Backdrop for Modal */
-    .modal-backdrop {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px;
-      background: rgba(10, 11, 14, 0.42);
+      padding: 26px;
+      background-color: rgba(10, 11, 14, 0.48);
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.16s ease, visibility 0.16s ease;
+      transition: opacity 0.14s ease, visibility 0.14s ease;
     }
 
-    .modal-backdrop.is-open {
+    .drawer-backdrop.is-open {
       opacity: 1;
       visibility: visible;
     }
 
-    /* Monochrome Noir Modal Card */
-    .modal-card {
+    /* Hardware Drawer Window */
+    .drawer-panel {
       width: 100%;
-      max-width: 640px;
-      max-height: calc(100% - 24px);
-      overflow-y: auto;
-      background-color: rgba(13, 15, 20, 0.94);
-      border-top: 3px solid var(--off-white);
-      border-left: 3px solid var(--off-white);
-      border-right: 3px solid var(--border-steel);
-      border-bottom: 3px solid var(--border-steel);
+      max-width: 780px;
+      height: 100%;
+      max-height: 760px;
+      display: flex;
+      flex-direction: column;
+      background-color: rgba(20, 22, 27, 0.97);
+      border-top: var(--bevel) solid var(--off-white);
+      border-left: var(--bevel) solid var(--off-white);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
       box-shadow:
-        0 0 0 3px var(--deep-black),
-        10px 10px 0 rgba(10, 11, 14, 0.82);
-      padding: 24px 26px 26px;
-      transform: translateY(8px);
-      transition: transform 0.16s ease;
+        0 0 0 2px var(--deep-black),
+        10px 10px 0 rgba(10, 11, 14, 0.88);
     }
 
-    .modal-backdrop.is-open .modal-card {
-      transform: translateY(0);
-    }
-
-    .modal-header {
+    .drawer-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      border-bottom: 2px solid var(--border-steel);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px 20px;
+      background-color: var(--slate-panel);
+      border-bottom: var(--bevel) solid var(--slate-line);
+      flex-shrink: 0;
     }
 
-    .modal-kicker {
-      display: block;
+    .drawer-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .drawer-kicker {
       font-family: 'Silkscreen', monospace;
       font-size: 10px;
-      color: var(--slate-gray);
-      letter-spacing: 0.1em;
-      margin-bottom: 4px;
+      color: var(--light-grey);
+      letter-spacing: 0.08em;
     }
 
-    .modal-title {
+    .drawer-title {
       font-family: 'Silkscreen', monospace;
-      font-size: 20px;
+      font-size: 19px;
       color: var(--off-white);
       text-shadow: 2px 2px 0 var(--deep-black);
     }
 
-    .close-btn {
-      padding: 8px 14px;
-      background-color: var(--slate-gray);
+    .drawer-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Action Buttons inside Drawer Header */
+    .hw-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background-color: var(--mid-grey);
       color: var(--off-white);
-      font-family: 'Silkscreen', monospace;
+      text-decoration: none;
+      font-family: 'Silkscreen', 'Noto Sans KR', monospace;
       font-size: 11px;
-      border-top: 2px solid var(--off-white);
-      border-left: 2px solid var(--off-white);
-      border-right: 2px solid var(--deep-black);
-      border-bottom: 2px solid var(--deep-black);
+      font-weight: 700;
+      border-top: var(--bevel) solid var(--off-white);
+      border-left: var(--bevel) solid var(--off-white);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
       cursor: pointer;
-      flex-shrink: 0;
+      user-select: none;
     }
 
-    .close-btn:hover {
-      background-color: var(--slate-hover);
+    .hw-action-btn:hover {
+      background-color: var(--mid-grey-hover);
     }
 
-    .close-btn:active {
-      background-color: var(--slate-pressed);
-      border-top: 2px solid var(--deep-black);
-      border-left: 2px solid var(--deep-black);
-      border-right: 2px solid var(--off-white);
-      border-bottom: 2px solid var(--off-white);
+    .hw-action-btn:active {
+      background-color: var(--mid-grey-pressed);
+      border-top: var(--bevel) solid var(--deep-black);
+      border-left: var(--bevel) solid var(--deep-black);
+      border-right: var(--bevel) solid var(--off-white);
+      border-bottom: var(--bevel) solid var(--off-white);
       transform: translate(1px, 1px);
     }
 
-    .modal-body p {
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--muted-gray);
-      margin-bottom: 14px;
+    .hw-action-btn.dark {
+      background-color: var(--slate-dark);
+      color: var(--light-grey);
     }
 
-    .modal-body strong {
+    .hw-action-btn.dark:hover {
+      background-color: var(--slate-line);
       color: var(--off-white);
     }
 
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
+    /* Scrollable Drawer Content */
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--mid-grey) var(--deep-black);
     }
 
-    .info-box {
-      background-color: var(--panel-dark);
-      border: 2px solid var(--border-steel);
+    .drawer-body::-webkit-scrollbar {
+      width: 10px;
+    }
+    .drawer-body::-webkit-scrollbar-track {
+      background: var(--deep-black);
+    }
+    .drawer-body::-webkit-scrollbar-thumb {
+      background: var(--mid-grey);
+      border: 2px solid var(--deep-black);
+    }
+
+    /* =========================================================================
+       DEVLOG LIST & DETAIL VIEWS
+       ========================================================================= */
+    .devlog-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      background-color: var(--deep-black);
+      border: 1px solid var(--slate-line);
+      font-family: 'Silkscreen', 'Noto Sans KR', monospace;
+      font-size: 11px;
+      color: var(--light-grey);
+    }
+
+    .devlog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .devlog-card {
+      width: 100%;
+      text-align: left;
+      background-color: var(--slate-panel);
+      color: var(--off-white);
+      padding: 14px 16px;
+      border-top: var(--bevel) solid var(--light-grey);
+      border-left: var(--bevel) solid var(--light-grey);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .devlog-card:hover {
+      background-color: #262A33;
+      border-top-color: var(--off-white);
+      border-left-color: var(--off-white);
+    }
+
+    .devlog-card:active {
+      border-top: var(--bevel) solid var(--deep-black);
+      border-left: var(--bevel) solid var(--deep-black);
+      border-right: var(--bevel) solid var(--off-white);
+      border-bottom: var(--bevel) solid var(--off-white);
+      transform: translate(1px, 1px);
+    }
+
+    .devlog-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: var(--light-grey);
+    }
+
+    .issue-num {
+      color: var(--off-white);
+      background-color: var(--deep-black);
+      padding: 2px 6px;
+      border: 1px solid var(--mid-grey);
+    }
+
+    .issue-label {
+      padding: 2px 6px;
+      background-color: var(--slate-dark);
+      border: 1px solid var(--light-grey);
+      color: var(--off-white);
+      font-size: 10px;
+    }
+
+    .devlog-card-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--off-white);
+      line-height: 1.35;
+    }
+
+    .devlog-excerpt {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--light-grey);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Devlog Detail View */
+    .detail-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: var(--bevel) solid var(--slate-line);
+    }
+
+    .detail-header {
+      margin-bottom: 18px;
+      padding: 16px;
+      background-color: var(--slate-panel);
+      border: 1px solid var(--slate-line);
+    }
+
+    .detail-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--off-white);
+      line-height: 1.35;
+      margin: 8px 0 10px;
+    }
+
+    .detail-author {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: var(--light-grey);
+    }
+
+    /* Safe Monochrome Markdown Content */
+    .md-content {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--off-white);
+      word-break: break-word;
+    }
+
+    .md-content h1, .md-content h2, .md-content h3, .md-content h4 {
+      font-weight: 900;
+      color: var(--off-white);
+      margin: 18px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--slate-line);
+    }
+    .md-content h1 { font-size: 19px; }
+    .md-content h2 { font-size: 17px; }
+    .md-content h3 { font-size: 15px; }
+
+    .md-content p {
+      margin-bottom: 12px;
+      color: var(--light-grey);
+    }
+
+    .md-content strong {
+      color: var(--off-white);
+      font-weight: 900;
+    }
+
+    .md-content em {
+      color: var(--off-white);
+      font-style: italic;
+    }
+
+    .md-content a {
+      color: var(--off-white);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .md-content ul, .md-content ol {
+      margin: 0 0 14px 22px;
+      color: var(--light-grey);
+    }
+
+    .md-content li {
+      margin-bottom: 5px;
+    }
+
+    .md-content blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      background-color: var(--slate-panel);
+      border-left: 4px solid var(--off-white);
+      color: var(--light-grey);
+    }
+
+    .md-content code {
+      font-family: 'Silkscreen', Consolas, monospace;
+      font-size: 12px;
+      background-color: var(--deep-black);
+      color: var(--off-white);
+      padding: 2px 5px;
+      border: 1px solid var(--slate-line);
+    }
+
+    .md-content pre {
+      margin: 12px 0;
+      padding: 12px 14px;
+      background-color: var(--deep-black);
+      border: 1px solid var(--mid-grey);
+      overflow-x: auto;
+    }
+
+    .md-content pre code {
+      border: none;
+      padding: 0;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .md-content img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 14px 0;
+      background-color: var(--deep-black);
+      border-top: var(--bevel) solid var(--off-white);
+      border-left: var(--bevel) solid var(--off-white);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
+      box-shadow: 4px 4px 0 var(--deep-black);
+    }
+
+    /* Empty & Notice Box */
+    .empty-box {
+      padding: 28px 20px;
+      background-color: var(--slate-panel);
+      border: 2px dashed var(--mid-grey);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-box h3 {
+      font-family: 'Silkscreen', 'Noto Sans KR', monospace;
+      font-size: 15px;
+      color: var(--off-white);
+    }
+
+    .empty-box p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--light-grey);
+      max-width: 460px;
+    }
+
+    /* =========================================================================
+       STATIC SECTIONS (GAME INFO, MEDIA, STEAM / DEMO)
+       ========================================================================= */
+    .section-lead {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--light-grey);
+      margin-bottom: 18px;
+    }
+
+    .section-lead strong {
+      color: var(--off-white);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .spec-card {
+      background-color: var(--slate-panel);
+      border-top: var(--bevel) solid var(--light-grey);
+      border-left: var(--bevel) solid var(--light-grey);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
       padding: 14px;
     }
 
-    .info-box h4 {
+    .spec-card h4 {
       font-family: 'Silkscreen', monospace;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--off-white);
       margin-bottom: 6px;
     }
 
-    .info-box p {
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--muted-gray);
-      margin: 0;
+    .spec-card p {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--light-grey);
     }
 
     .media-grid {
@@ -449,101 +795,70 @@
       gap: 12px;
     }
 
-    .media-slot {
+    .media-frame {
       aspect-ratio: 16 / 9;
       background:
         repeating-linear-gradient(
           45deg,
-          var(--panel-dark) 0px,
-          var(--panel-dark) 8px,
-          #101218 8px,
-          #101218 16px
+          var(--slate-panel) 0px,
+          var(--slate-panel) 8px,
+          var(--slate-dark) 8px,
+          var(--slate-dark) 16px
         );
-      border: 2px solid var(--border-steel);
+      border-top: var(--bevel) solid var(--light-grey);
+      border-left: var(--bevel) solid var(--light-grey);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       padding: 12px;
       text-align: center;
-      gap: 4px;
     }
 
-    .media-slot span {
+    .media-frame strong {
       font-family: 'Silkscreen', monospace;
-      font-size: 11px;
-      color: var(--off-white);
-    }
-
-    .media-slot small {
-      font-size: 11px;
-      color: var(--slate-gray);
-    }
-
-    .devlog-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .devlog-item {
-      background-color: var(--panel-dark);
-      border-left: 4px solid var(--off-white);
-      border-top: 1px solid var(--border-steel);
-      border-right: 1px solid var(--border-steel);
-      border-bottom: 1px solid var(--border-steel);
-      padding: 12px 14px;
-    }
-
-    .devlog-meta {
-      font-family: 'Silkscreen', monospace;
-      font-size: 10px;
-      color: var(--slate-gray);
-      margin-bottom: 4px;
-    }
-
-    .devlog-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--off-white);
-      margin-bottom: 4px;
-    }
-
-    .devlog-item p {
       font-size: 12px;
-      line-height: 1.5;
-      margin: 0;
+      color: var(--off-white);
     }
 
-    .steam-panel {
-      background-color: var(--panel-dark);
-      border: 2px solid var(--border-steel);
-      padding: 20px;
-      text-align: center;
+    .media-frame span {
+      font-size: 11px;
+      color: var(--light-grey);
+    }
+
+    .steam-box {
+      background-color: var(--slate-panel);
+      border-top: var(--bevel) solid var(--light-grey);
+      border-left: var(--bevel) solid var(--light-grey);
+      border-right: var(--bevel) solid var(--deep-black);
+      border-bottom: var(--bevel) solid var(--deep-black);
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       gap: 14px;
     }
 
-    .steam-btn {
-      padding: 13px 22px;
-      background-color: var(--border-steel);
+    .steam-status-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--light-grey);
+    }
+
+    .steam-status-list li::before {
+      content: '■ ';
       color: var(--off-white);
-      font-family: 'Silkscreen', monospace;
-      font-size: 12px;
-      border-top: 2px solid var(--slate-gray);
-      border-left: 2px solid var(--slate-gray);
-      border-right: 2px solid var(--deep-black);
-      border-bottom: 2px solid var(--deep-black);
-      cursor: not-allowed;
-      opacity: 0.85;
     }
 
     /* =========================================================================
-       RESPONSIVE STACK ON MOBILE
+       MOBILE STACKED RESPONSIVE LAYOUT
        ========================================================================= */
-    @media (max-width: 820px) {
+    @media (max-width: 840px) {
       html, body {
         height: auto;
         min-height: 100vh;
@@ -562,35 +877,47 @@
         min-width: 0;
         height: auto;
         border-right: none;
-        border-bottom: 2px solid var(--border-steel);
-        padding: 20px 16px 16px;
+        border-bottom: var(--bevel) solid var(--slate-line);
+        padding: 18px 14px 14px;
+      }
+
+      .brand-box {
+        margin-bottom: 14px;
+        padding: 12px;
+      }
+
+      .brand-title {
+        font-size: 20px;
       }
 
       .menu-nav {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
       }
 
       .hw-btn {
-        min-height: 56px;
-        padding: 10px 12px;
-        gap: 10px;
+        min-height: 54px;
+        padding: 9px 10px;
       }
 
-      .hw-btn .btn-en {
+      .hw-btn-left {
+        gap: 9px;
+      }
+
+      .btn-en {
         font-size: 12px;
       }
 
       .viewport {
         width: 100%;
-        height: 62vh;
-        min-height: 360px;
+        height: 70vh;
+        min-height: 420px;
       }
 
-      .modal-backdrop {
-        padding: 14px;
+      .drawer-backdrop {
+        padding: 12px;
       }
 
       .media-grid {
@@ -600,85 +927,95 @@
   </style>
 </head>
 <body>
+  <!-- Fullscreen 1:1 Native Resolution Canvas -->
+  <canvas id="noir-canvas" aria-label="비 내리는 흑백 누아르 사이버펑크 배경"></canvas>
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
   <div class="app-shell">
-    <!-- Left Mechanical Sidebar -->
-    <aside class="sidebar" aria-label="사이트 메인 메뉴">
-      <span class="bolt tl" aria-hidden="true"></span>
-      <span class="bolt tr" aria-hidden="true"></span>
-      <span class="bolt bl" aria-hidden="true"></span>
-      <span class="bolt br" aria-hidden="true"></span>
+    <!-- Left Hardware Menu Panel (330px on Desktop) -->
+    <aside class="sidebar" aria-label="공식 사이트 메인 메뉴">
+      <span class="rivet tl" aria-hidden="true"></span>
+      <span class="rivet tr" aria-hidden="true"></span>
+      <span class="rivet bl" aria-hidden="true"></span>
+      <span class="rivet br" aria-hidden="true"></span>
 
       <div>
-        <header class="brand-header">
-          <div class="brand-tag">■ NOIR SECTOR // OFFICIAL SITE</div>
+        <header class="brand-box">
+          <div class="brand-sector">NOIR SECTOR // OFFICIAL SITE</div>
           <h1 class="brand-title">CYBER<br>ROGUELIKE</h1>
-          <div class="brand-sub">2D PIXEL ACTION · MONOCHROME EDITION</div>
+          <div class="brand-subtitle">2D PIXEL ACTION · MONOCHROME EDITION</div>
+          <span class="studio-tag">ACORN LAB</span>
         </header>
 
-        <nav class="menu-nav" aria-label="주요 메뉴">
-          <button type="button" class="hw-btn" data-section="info" aria-expanded="false">
-            <span class="led-box" aria-hidden="true"></span>
-            <span class="btn-labels">
-              <span class="btn-en">GAME INFO</span>
-              <span class="btn-ko">게임 소개</span>
+        <nav class="menu-nav" aria-label="사이트 메뉴">
+          <button type="button" class="hw-btn" data-tab="info" aria-expanded="false">
+            <span class="hw-btn-left">
+              <span class="indicator-sq" aria-hidden="true"></span>
+              <span class="btn-labels">
+                <span class="btn-en">GAME INFO</span>
+                <span class="btn-ko">게임 소개</span>
+              </span>
             </span>
           </button>
 
-          <button type="button" class="hw-btn" data-section="media" aria-expanded="false">
-            <span class="led-box" aria-hidden="true"></span>
-            <span class="btn-labels">
-              <span class="btn-en">MEDIA</span>
-              <span class="btn-ko">미디어</span>
+          <button type="button" class="hw-btn" data-tab="media" aria-expanded="false">
+            <span class="hw-btn-left">
+              <span class="indicator-sq" aria-hidden="true"></span>
+              <span class="btn-labels">
+                <span class="btn-en">MEDIA</span>
+                <span class="btn-ko">미디어</span>
+              </span>
             </span>
           </button>
 
-          <button type="button" class="hw-btn" data-section="devlog" aria-expanded="false">
-            <span class="led-box" aria-hidden="true"></span>
-            <span class="btn-labels">
-              <span class="btn-en">DEVLOG</span>
-              <span class="btn-ko">개발일지</span>
+          <button type="button" class="hw-btn" data-tab="devlog" aria-expanded="false">
+            <span class="hw-btn-left">
+              <span class="indicator-sq" aria-hidden="true"></span>
+              <span class="btn-labels">
+                <span class="btn-en">DEVLOG</span>
+                <span class="btn-ko">개발일지</span>
+              </span>
             </span>
+            <span id="devlog-count-badge" class="count-badge">[0]</span>
           </button>
 
-          <button type="button" class="hw-btn" data-section="steam" aria-expanded="false">
-            <span class="led-box" aria-hidden="true"></span>
-            <span class="btn-labels">
-              <span class="btn-en">STEAM / DEMO</span>
-              <span class="btn-ko">스팀 페이지</span>
+          <button type="button" class="hw-btn" data-tab="steam" aria-expanded="false">
+            <span class="hw-btn-left">
+              <span class="indicator-sq" aria-hidden="true"></span>
+              <span class="btn-labels">
+                <span class="btn-en">STEAM / DEMO</span>
+                <span class="btn-ko">스팀 페이지</span>
+              </span>
             </span>
           </button>
         </nav>
       </div>
 
       <footer class="sidebar-footer">
-        <div class="toggle-grid">
-          <button type="button" id="toggle-rain" class="hw-toggle">
+        <div class="toggle-row">
+          <button type="button" id="btn-rain" class="hw-mini-btn">
             RAIN: <span class="val">NORMAL</span>
           </button>
-          <button type="button" id="toggle-parallax" class="hw-toggle" aria-pressed="true">
+          <button type="button" id="btn-parallax" class="hw-mini-btn" aria-pressed="true">
             PARALLAX: <span class="val">ON</span>
           </button>
         </div>
-        <div class="copyright">© 2026 CYBER ROGUELIKE · HOSTED ON GITHUB PAGES</div>
+        <div class="copyright">© 2026 ACORN LAB · HOSTED ON GITHUB PAGES</div>
       </footer>
     </aside>
 
-    <!-- Right Main Viewport -->
+    <!-- Right Viewport Overlay Drawer -->
     <main class="viewport">
-      <canvas id="noir-canvas" aria-label="비 내리는 흑백 누아르 도시 배경"></canvas>
-      <div class="viewport-vignette" aria-hidden="true"></div>
-
-      <!-- Dismissible Monochrome Noir Modal -->
-      <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true">
-        <section id="modal-card" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-          <div class="modal-header">
-            <div>
-              <span id="modal-kicker" class="modal-kicker">SECTOR // DATA</span>
-              <h2 id="modal-title" class="modal-title">GAME INFO</h2>
+      <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true">
+        <section id="drawer-panel" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+          <header class="drawer-header">
+            <div class="drawer-title-group">
+              <span id="drawer-kicker" class="drawer-kicker">SECTOR // ARCHIVE</span>
+              <h2 id="drawer-title" class="drawer-title">GAME INFO</h2>
             </div>
-            <button type="button" id="close-modal" class="close-btn">[X] CLOSE</button>
-          </div>
-          <div id="modal-body" class="modal-body"></div>
+            <div id="drawer-actions" class="drawer-actions"></div>
+          </header>
+          <div id="drawer-body" class="drawer-body"></div>
         </section>
       </div>
     </main>
@@ -686,118 +1023,526 @@
 
   <script>
     /* =========================================================================
-       TOP-LEVEL CONFIG: AUTOMATICALLY LOADS 'bg.png' ON GITHUB PAGES
+       TOP-LEVEL CONFIGURATION
        ========================================================================= */
     const CUSTOM_BG_SRC = 'bg.png';
+    const GITHUB_OWNER = 'wkdals123elf-prog';
+    const GITHUB_REPO = 'Acorn-Lab-Game-Dev';
+    const DEVLOG_AUTHOR_ONLY = true;
+
+    const CACHE_KEY = `acorn_devlog_issues_${GITHUB_OWNER}_${GITHUB_REPO}`;
+    const CACHE_TTL_MS = 60 * 1000; // 60 seconds
+    const NEW_ISSUE_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/issues/new?labels=devlog`;
 
     /* =========================================================================
-       1. MODAL CONTENT DATA
+       1. STATIC CONTENT FOR GAME INFO / MEDIA / STEAM
        ========================================================================= */
-    const SECTIONS = {
+    const STATIC_TABS = {
       info: {
-        kicker: 'ARCHIVE 01 // SYNOPSIS',
-        title: 'GAME INFO',
+        kicker: 'ARCHIVE 01 // OVERVIEW',
+        title: 'GAME INFO // 게임 소개',
         html: `
-          <p>
-            자원이 고갈된 <strong>하층 거점</strong>에서 출발해 상층을 독점한
-            <strong>'마더 AI'</strong>를 향해 돌파하는 2D 도트 액션 로그라이크입니다.
-            어두운 흑백 누아르 사이버펑크 도시 속에서 카타나와 권총, 0.2초 패링으로 살아남으세요.
+          <p class="section-lead">
+            <strong>CYBER ROGUELIKE</strong>는 자원이 고갈된 <strong>하층 거점</strong>에서 출발해
+            상층을 독점한 <strong>'마더 AI'</strong>를 향해 돌파하는 2D 도트 액션 로그라이크입니다.<br>
+            절제된 흑백 누아르 사이버펑크 도시 속에서 카타나 3단 베기와 권총, 0.2초 패링으로 살아남으세요.
           </p>
-          <div class="card-grid">
-            <div class="info-box">
-              <h4>KATANA &amp; PARRY</h4>
-              <p>근접 카타나 3단 베기와 적의 공격·탄환을 되받아치는 0.2초 저스트 패링 전투.</p>
+          <div class="feature-grid">
+            <div class="spec-card">
+              <h4>KATANA &amp; 0.2s PARRY</h4>
+              <p>근접 카타나 3단 콤보·모으기 베기와 적의 공격 및 탄환을 정면으로 되받아치는 0.2초 저스트 패링 액션.</p>
             </div>
-            <div class="info-box">
+            <div class="spec-card">
               <h4>CHIP BUILDUP</h4>
-              <p>전투 클리어마다 바닥 홀로그램 2택으로 펑션칩·오버쿨러칩을 조합해 매 회차 새로운 빌드 완성.</p>
+              <p>스테이지 클리어마다 바닥 홀로그램 2택으로 펑션칩·오버쿨러칩을 조합해 매 회차 새로운 전투 스타일 구축.</p>
             </div>
-            <div class="info-box">
+            <div class="spec-card">
               <h4>MONOCHROME NOIR</h4>
-              <p>3색 흑백 누아르 팔레트와 절제된 하드웨어 UI로 완성한 묵직한 도트 액션.</p>
+              <p>흑백 무채색 도트 아트워크와 기계식 하드웨어 인터페이스로 완성한 고밀도 사이버펑크 분위기.</p>
+            </div>
+            <div class="spec-card">
+              <h4>PERSISTENT UPGRADE</h4>
+              <p>사망 후 하층 거점으로 복귀해 데이터 칩과 크레딧으로 영구 데이터 콘솔을 해금하는 로그라이트 성장 루프.</p>
             </div>
           </div>
         `
       },
       media: {
-        kicker: 'ARCHIVE 02 // VISUALS',
-        title: 'MEDIA',
+        kicker: 'ARCHIVE 02 // VISUALS & CLIPS',
+        title: 'MEDIA // 미디어',
         html: `
-          <p>인게임 전투 스크린샷과 공식 티저 트레일러가 순차적으로 공개됩니다.</p>
+          <p class="section-lead">
+            <strong>ACORN LAB</strong>에서 개발 중인 인게임 전투 스크린샷 및 공식 티저 트레일러가 순차적으로 업데이트됩니다.
+          </p>
           <div class="media-grid">
-            <div class="media-slot">
-              <span>COMING SOON</span>
-              <small>COMBAT &amp; 0.2s PARRY</small>
+            <div class="media-frame">
+              <strong>SCREENSHOT 01</strong>
+              <span>LOWER SECTOR HUB // 하층 거점</span>
             </div>
-            <div class="media-slot">
-              <span>COMING SOON</span>
-              <small>LOWER SECTOR HUB</small>
+            <div class="media-frame">
+              <strong>SCREENSHOT 02</strong>
+              <span>0.2s PARRY &amp; COMBAT // 패링 전투</span>
             </div>
-            <div class="media-slot">
-              <span>COMING SOON</span>
-              <small>BOSS ENCOUNTER</small>
+            <div class="media-frame">
+              <strong>SCREENSHOT 03</strong>
+              <span>HOLOGRAM CHIP SELECT // 칩 빌드업</span>
             </div>
-            <div class="media-slot">
-              <span>COMING SOON</span>
-              <small>OFFICIAL TEASER</small>
+            <div class="media-frame">
+              <strong>TEASER TRAILER</strong>
+              <span>OFFICIAL PREVIEW // 공개 예정</span>
             </div>
-          </div>
-        `
-      },
-      devlog: {
-        kicker: 'ARCHIVE 03 // BUILD LOGS',
-        title: 'DEVLOG',
-        html: `
-          <div class="devlog-list">
-            <article class="devlog-item">
-              <div class="devlog-meta">BUILD v5.0 · 2026.12</div>
-              <div class="devlog-title">신규 후반 적 3종 &amp; 3색 누아르 공식 사이트 오픈</div>
-              <p>어쌔신·펄스 스위퍼·헤비 아이기스 패턴 구현 및 GitHub Pages 공식 홍보 사이트 공개.</p>
-            </article>
-            <article class="devlog-item">
-              <div class="devlog-meta">BUILD v4.5 · 2026.11</div>
-              <div class="devlog-title">3색 흑백 누아르 아트 디렉션 &amp; PDA UI 확정</div>
-              <p>전 UI 3색 하드웨어 스타일 통일 및 펑션칩·오버쿨러칩 홀로그램 보상 시스템 개편.</p>
-            </article>
-            <article class="devlog-item">
-              <div class="devlog-meta">BUILD v4.0 · 2026.10</div>
-              <div class="devlog-title">하층 거점(Hub) 및 전투 밸런스 소통툴 구축</div>
-              <p>실시간 JSON 핫리로드 기반 밸런스 툴과 0.2초 패링 판정 시스템 안정화.</p>
-            </article>
           </div>
         `
       },
       steam: {
-        kicker: 'ARCHIVE 04 // STOREFRONT',
-        title: 'STEAM / DEMO',
+        kicker: 'ARCHIVE 04 // STORE & BUILD',
+        title: 'STEAM / DEMO // 스팀 페이지',
         html: `
-          <div class="steam-panel">
-            <p style="margin: 0;">
-              <strong>CYBER ROGUELIKE</strong>의 Steam 상점 페이지와 플레이 가능한 첫 데모 빌드를 준비 중입니다.
+          <div class="steam-box">
+            <p class="section-lead" style="margin-bottom: 0;">
+              <strong>CYBER ROGUELIKE</strong>는 현재 1챕터 보스(KONG-2) 및 웨이브 전투 밸런스 고도화 단계에 있습니다.
+              Steam 상점 페이지 오픈과 동시에 플레이 가능한 첫 데모 빌드를 공개할 예정입니다.
             </p>
-            <button type="button" class="steam-btn" disabled>
-              ADD TO WISHLIST (COMING SOON)
-            </button>
+            <ul class="steam-status-list">
+              <li><strong>개발 스튜디오:</strong> ACORN LAB</li>
+              <li><strong>장르:</strong> 2D 도트 액션 로그라이크 (2D Pixel Action Roguelike)</li>
+              <li><strong>출시 플랫폼:</strong> PC (Steam) · 데모 빌드 준비 중</li>
+              <li><strong>최신 개발 현황:</strong> 왼쪽 <strong>[DEVLOG / 개발일지]</strong> 탭에서 실시간 확인 가능</li>
+            </ul>
+            <div>
+              <a href="https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}" target="_blank" rel="noopener" class="hw-action-btn">
+                GITHUB REPOSITORY ↗
+              </a>
+            </div>
           </div>
         `
       }
     };
 
     /* =========================================================================
-       2. SIDEBAR MENU & MODAL CONTROLLER
+       2. SAFE MARKDOWN RENDERER FOR GITHUB ISSUES (SUPPORTS SCREENSHOTS & CODE)
        ========================================================================= */
-    const menuButtons = Array.from(document.querySelectorAll('.hw-btn[data-section]'));
-    const backdropEl = document.getElementById('modal-backdrop');
-    const modalCardEl = document.getElementById('modal-card');
-    const modalKickerEl = document.getElementById('modal-kicker');
-    const modalTitleEl = document.getElementById('modal-title');
-    const modalBodyEl = document.getElementById('modal-body');
-    const closeModalBtn = document.getElementById('close-modal');
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-    let activeSection = null;
+    function sanitizeUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (/^https?:\/\//i.test(trimmed)) {
+        return escapeHtml(trimmed);
+      }
+      return '';
+    }
 
-    function closeModal() {
-      activeSection = null;
+    function renderInlineMarkdown(escapedText) {
+      let out = escapedText;
+
+      // Inline code `code`
+      const inlineCodes = [];
+      out = out.replace(/`([^`]+)`/g, (_, code) => {
+        const token = `\u0000ICODE${inlineCodes.length}\u0000`;
+        inlineCodes.push(`<code>${code}</code>`);
+        return token;
+      });
+
+      // Markdown Images: ![alt](url)
+      out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, alt, url) => {
+        const safeSrc = sanitizeUrl(url);
+        if (!safeSrc) return '';
+        return `<img src="${safeSrc}" alt="${alt || '개발일지 스크린샷'}" loading="lazy">`;
+      });
+
+      // Links: [text](url)
+      out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+        const safeHref = sanitizeUrl(url);
+        if (!safeHref) return label;
+        return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      });
+
+      // Bold **text**
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Italic *text*
+      out = out.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<em>$2</em>');
+
+      // Restore inline code
+      out = out.replace(/\u0000ICODE(\d+)\u0000/g, (_, idx) => inlineCodes[Number(idx)] || '');
+      return out;
+    }
+
+    function renderSafeMarkdown(rawBody) {
+      if (!rawBody || !rawBody.trim()) {
+        return '<p>작성된 본문 내용이 없습니다.</p>';
+      }
+
+      let source = String(rawBody).replace(/\r\n/g, '\n');
+
+      // 1) Extract fenced code blocks first so their contents stay untouched
+      const codeBlocks = [];
+      source = source.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, _lang, code) => {
+        const token = `\u0000CBLOCK${codeBlocks.length}\u0000`;
+        codeBlocks.push(`<pre><code>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+        return `\n${token}\n`;
+      });
+
+      // 2) Convert pasted HTML <img src="https://..." ...> tags from GitHub drag-and-drop uploads
+      const htmlImages = [];
+      source = source.replace(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi, (_, src) => {
+        const safeSrc = sanitizeUrl(src);
+        if (!safeSrc) return '';
+        const altMatch = _.match(/\balt=["']([^"']*)["']/i);
+        const safeAlt = altMatch ? escapeHtml(altMatch[1]) : '개발일지 이미지';
+        const token = `\u0000HIMG${htmlImages.length}\u0000`;
+        htmlImages.push(`<img src="${safeSrc}" alt="${safeAlt}" loading="lazy">`);
+        return `\n${token}\n`;
+      });
+
+      const lines = source.split('\n');
+      const output = [];
+      let inUl = false;
+      let inOl = false;
+
+      function closeLists() {
+        if (inUl) { output.push('</ul>'); inUl = false; }
+        if (inOl) { output.push('</ol>'); inOl = false; }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        // Code block placeholder
+        const cbMatch = trimmed.match(/^\u0000CBLOCK(\d+)\u0000$/);
+        if (cbMatch) {
+          closeLists();
+          output.push(codeBlocks[Number(cbMatch[1])]);
+          continue;
+        }
+
+        // HTML img placeholder
+        const imgMatch = trimmed.match(/^\u0000HIMG(\d+)\u0000$/);
+        if (imgMatch) {
+          closeLists();
+          output.push(htmlImages[Number(imgMatch[1])]);
+          continue;
+        }
+
+        if (!trimmed) {
+          closeLists();
+          continue;
+        }
+
+        // Headings
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          closeLists();
+          const level = hMatch[1].length;
+          output.push(`<h${level}>${renderInlineMarkdown(escapeHtml(hMatch[2]))}</h${level}>`);
+          continue;
+        }
+
+        // Blockquote
+        const bqMatch = trimmed.match(/^>\s?(.*)$/);
+        if (bqMatch) {
+          closeLists();
+          output.push(`<blockquote>${renderInlineMarkdown(escapeHtml(bqMatch[1]))}</blockquote>`);
+          continue;
+        }
+
+        // Unordered list
+        const ulMatch = trimmed.match(/^[-*+]\s+(.+)$/);
+        if (ulMatch) {
+          if (inOl) { output.push('</ol>'); inOl = false; }
+          if (!inUl) { output.push('<ul>'); inUl = true; }
+          output.push(`<li>${renderInlineMarkdown(escapeHtml(ulMatch[1]))}</li>`);
+          continue;
+        }
+
+        // Ordered list
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          if (inUl) { output.push('</ul>'); inUl = false; }
+          if (!inOl) { output.push('<ol>'); inOl = true; }
+          output.push(`<li>${renderInlineMarkdown(escapeHtml(olMatch[1]))}</li>`);
+          continue;
+        }
+
+        // Paragraph line (restore any inline HTML image tokens inside text)
+        closeLists();
+        let lineHtml = renderInlineMarkdown(escapeHtml(trimmed));
+        lineHtml = lineHtml.replace(/\u0000HIMG(\d+)\u0000/g, (_, idx) => htmlImages[Number(idx)] || '');
+        output.push(`<p>${lineHtml}</p>`);
+      }
+
+      closeLists();
+      return output.join('\n');
+    }
+
+    function createPlainExcerpt(rawBody) {
+      if (!rawBody) return '본문 내용이 없습니다.';
+      const plain = String(rawBody)
+        .replace(/```[\s\S]*?```/g, ' [코드 블록] ')
+        .replace(/!\[([^\]]*)\]\([^)]+\)/g, ' [스크린샷] ')
+        .replace(/<img[^>]*>/gi, ' [스크린샷] ')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[#>*_`~-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return plain || '이미지/첨부 중심 개발일지입니다.';
+    }
+
+    function formatIssueDate(isoString) {
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return '0000.00.00';
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}.${mm}.${dd}`;
+    }
+
+    /* =========================================================================
+       3. GITHUB ISSUES DEVLOG ENGINE (60s SESSION CACHE + AUTHOR FILTER)
+       ========================================================================= */
+    const devlogState = {
+      issues: [],
+      loading: false,
+      error: null,
+      fromCache: false,
+      lastFetchedAt: null,
+      selectedIssueNumber: null
+    };
+
+    const countBadgeEl = document.getElementById('devlog-count-badge');
+
+    function updateDevlogCountBadge() {
+      countBadgeEl.textContent = `[${devlogState.issues.length}]`;
+    }
+
+    function readDevlogCache() {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.issues) || typeof parsed.timestamp !== 'number') {
+          return null;
+        }
+        if (Date.now() - parsed.timestamp > CACHE_TTL_MS) {
+          return null;
+        }
+        return parsed;
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function writeDevlogCache(issues) {
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+          timestamp: Date.now(),
+          issues
+        }));
+      } catch (_e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    async function fetchDevlogIssues(forceRefresh = false) {
+      if (!forceRefresh) {
+        const cached = readDevlogCache();
+        if (cached) {
+          devlogState.issues = cached.issues;
+          devlogState.error = null;
+          devlogState.fromCache = true;
+          devlogState.lastFetchedAt = cached.timestamp;
+          updateDevlogCountBadge();
+          if (currentTab === 'devlog') renderDrawer();
+          return;
+        }
+      }
+
+      devlogState.loading = true;
+      devlogState.error = null;
+      if (currentTab === 'devlog') renderDrawer();
+
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/issues?state=open&per_page=30&sort=created&direction=desc`;
+
+      try {
+        const response = await fetch(apiUrl, {
+          headers: {
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: forceRefresh ? 'no-store' : 'default'
+        });
+
+        if (!response.ok) {
+          if (response.status === 403 || response.status === 429) {
+            throw new Error('GitHub API 요청 한도에 도달했습니다. 잠시 후 다시 새로고침해 주세요.');
+          }
+          if (response.status === 404) {
+            throw new Error('저장소를 찾을 수 없습니다. 저장소가 Public 상태인지 확인해 주세요.');
+          }
+          throw new Error(`GitHub 서버 응답 오류 (HTTP ${response.status})`);
+        }
+
+        const rawItems = await response.json();
+        const filtered = (Array.isArray(rawItems) ? rawItems : []).filter((item) => {
+          if (!item || item.pull_request) return false;
+          if (DEVLOG_AUTHOR_ONLY) {
+            const login = item.user && item.user.login ? item.user.login.toLowerCase() : '';
+            if (login !== GITHUB_OWNER.toLowerCase()) return false;
+          }
+          return true;
+        });
+
+        devlogState.issues = filtered;
+        devlogState.error = null;
+        devlogState.fromCache = false;
+        devlogState.lastFetchedAt = Date.now();
+        writeDevlogCache(filtered);
+        updateDevlogCountBadge();
+      } catch (err) {
+        devlogState.error = err && err.message
+          ? err.message
+          : '오프라인 상태이거나 GitHub API에 연결할 수 없습니다.';
+      } finally {
+        devlogState.loading = false;
+        if (currentTab === 'devlog') renderDrawer();
+      }
+    }
+
+    function renderDevlogContent() {
+      const statusText = devlogState.loading
+        ? 'SYNCING WITH GITHUB ISSUES...'
+        : devlogState.error
+          ? 'OFFLINE / API NOTICE'
+          : `POSTS: ${devlogState.issues.length}건 · AUTHOR: @${GITHUB_OWNER}${devlogState.fromCache ? ' (CACHED 60s)' : ' (LIVE)'}`;
+
+      // Detail View
+      if (devlogState.selectedIssueNumber !== null) {
+        const issue = devlogState.issues.find((it) => it.number === devlogState.selectedIssueNumber);
+        if (!issue) {
+          devlogState.selectedIssueNumber = null;
+          return renderDevlogContent();
+        }
+
+        const labelsHtml = (issue.labels || [])
+          .map((lb) => `<span class="issue-label">${escapeHtml(lb.name)}</span>`)
+          .join('');
+
+        return `
+          <div class="detail-toolbar">
+            <button type="button" id="devlog-back-btn" class="hw-action-btn">← 목록으로</button>
+            <a href="${escapeHtml(issue.html_url)}" target="_blank" rel="noopener noreferrer" class="hw-action-btn dark">
+              GitHub 원본 ↗
+            </a>
+          </div>
+          <article>
+            <div class="detail-header">
+              <div class="devlog-meta-row">
+                <span class="issue-num">#${issue.number}</span>
+                <span>${formatIssueDate(issue.created_at)}</span>
+                ${labelsHtml}
+              </div>
+              <h3 class="detail-title">${escapeHtml(issue.title)}</h3>
+              <div class="detail-author">AUTHOR // @${escapeHtml(issue.user ? issue.user.login : GITHUB_OWNER)}</div>
+            </div>
+            <div class="md-content">
+              ${renderSafeMarkdown(issue.body)}
+            </div>
+          </article>
+        `;
+      }
+
+      // List View
+      let listHtml = `
+        <div class="devlog-status-bar">
+          <span>■ ${escapeHtml(statusText)}</span>
+          <span>REPO: ${GITHUB_OWNER}/${GITHUB_REPO}</span>
+        </div>
+      `;
+
+      if (devlogState.loading && devlogState.issues.length === 0) {
+        listHtml += `
+          <div class="empty-box">
+            <h3>LOADING DEVLOG ARCHIVES...</h3>
+            <p>GitHub Issues에서 개발일지 목록을 불러오고 있습니다.</p>
+          </div>
+        `;
+        return listHtml;
+      }
+
+      if (devlogState.error && devlogState.issues.length === 0) {
+        listHtml += `
+          <div class="empty-box">
+            <h3>연결 안내 // CONNECTION NOTICE</h3>
+            <p>${escapeHtml(devlogState.error)}</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+              <button type="button" id="devlog-retry-btn" class="hw-action-btn">↻ 다시 시도</button>
+              <a href="${NEW_ISSUE_URL}" target="_blank" rel="noopener" class="hw-action-btn dark">+ GitHub Issues 바로가기 ↗</a>
+            </div>
+          </div>
+        `;
+        return listHtml;
+      }
+
+      if (devlogState.issues.length === 0) {
+        listHtml += `
+          <div class="empty-box">
+            <h3>아직 등록된 개발일지가 없습니다</h3>
+            <p>
+              GitHub 저장소의 <strong>Issues</strong>에 새 글을 작성하고 스크린샷을 붙여넣으면,
+              이 페이지에 흑백 누아르 게시판 형태로 자동 동기화됩니다.
+            </p>
+            <a href="${NEW_ISSUE_URL}" target="_blank" rel="noopener" class="hw-action-btn" style="margin-top:4px;">
+              + 첫 번째 개발일지 작성하기 (GitHub) ↗
+            </a>
+          </div>
+        `;
+        return listHtml;
+      }
+
+      const cards = devlogState.issues.map((issue) => {
+        const labelsHtml = (issue.labels || [])
+          .map((lb) => `<span class="issue-label">${escapeHtml(lb.name)}</span>`)
+          .join('');
+        const excerpt = createPlainExcerpt(issue.body);
+
+        return `
+          <button type="button" class="devlog-card" data-issue-number="${issue.number}">
+            <div class="devlog-meta-row">
+              <span class="issue-num">#${issue.number}</span>
+              <span>${formatIssueDate(issue.created_at)}</span>
+              ${labelsHtml}
+            </div>
+            <div class="devlog-card-title">${escapeHtml(issue.title)}</div>
+            <div class="devlog-excerpt">${escapeHtml(excerpt)}</div>
+          </button>
+        `;
+      }).join('');
+
+      return `${listHtml}<div class="devlog-list">${cards}</div>`;
+    }
+
+    /* =========================================================================
+       4. DRAWER PANEL & MENU NAVIGATION CONTROLLER
+       ========================================================================= */
+    const menuButtons = Array.from(document.querySelectorAll('.hw-btn[data-tab]'));
+    const backdropEl = document.getElementById('drawer-backdrop');
+    const panelEl = document.getElementById('drawer-panel');
+    const kickerEl = document.getElementById('drawer-kicker');
+    const titleEl = document.getElementById('drawer-title');
+    const actionsEl = document.getElementById('drawer-actions');
+    const bodyEl = document.getElementById('drawer-body');
+
+    let currentTab = null;
+
+    function closeDrawer() {
+      currentTab = null;
+      devlogState.selectedIssueNumber = null;
       backdropEl.classList.remove('is-open');
       backdropEl.setAttribute('aria-hidden', 'true');
       menuButtons.forEach((btn) => {
@@ -806,101 +1551,159 @@
       });
     }
 
-    function openSection(key) {
-      if (activeSection === key) {
-        closeModal();
+    function renderDrawer() {
+      if (!currentTab) return;
+
+      if (currentTab === 'devlog') {
+        kickerEl.textContent = 'ARCHIVE 03 // GITHUB ISSUES FEED';
+        titleEl.textContent = 'DEVLOG // 개발일지';
+        actionsEl.innerHTML = `
+          <a href="${NEW_ISSUE_URL}" target="_blank" rel="noopener" class="hw-action-btn">
+            + 새 일지 쓰기 (GitHub)
+          </a>
+          <button type="button" id="btn-devlog-refresh" class="hw-action-btn dark">
+            ↻ 새로고침
+          </button>
+          <button type="button" id="btn-drawer-close" class="hw-action-btn dark">
+            ✕ 닫기
+          </button>
+        `;
+        bodyEl.innerHTML = renderDevlogContent();
+        bodyEl.scrollTop = 0;
+
+        const refreshBtn = document.getElementById('btn-devlog-refresh');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', () => fetchDevlogIssues(true));
+        }
+
+        const retryBtn = document.getElementById('devlog-retry-btn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => fetchDevlogIssues(true));
+        }
+
+        const backBtn = document.getElementById('devlog-back-btn');
+        if (backBtn) {
+          backBtn.addEventListener('click', () => {
+            devlogState.selectedIssueNumber = null;
+            renderDrawer();
+          });
+        }
+
+        bodyEl.querySelectorAll('.devlog-card[data-issue-number]').forEach((card) => {
+          card.addEventListener('click', () => {
+            devlogState.selectedIssueNumber = Number(card.dataset.issueNumber);
+            renderDrawer();
+          });
+        });
+      } else {
+        const data = STATIC_TABS[currentTab];
+        if (!data) return;
+        kickerEl.textContent = data.kicker;
+        titleEl.textContent = data.title;
+        actionsEl.innerHTML = `
+          <button type="button" id="btn-drawer-close" class="hw-action-btn dark">
+            ✕ 닫기
+          </button>
+        `;
+        bodyEl.innerHTML = data.html;
+        bodyEl.scrollTop = 0;
+      }
+
+      const closeBtn = document.getElementById('btn-drawer-close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeDrawer);
+      }
+    }
+
+    function openTab(tabKey) {
+      if (currentTab === tabKey) {
+        closeDrawer();
         return;
       }
-      const data = SECTIONS[key];
-      if (!data) return;
-
-      activeSection = key;
-      modalKickerEl.textContent = data.kicker;
-      modalTitleEl.textContent = data.title;
-      modalBodyEl.innerHTML = data.html;
+      currentTab = tabKey;
+      if (tabKey === 'devlog') {
+        devlogState.selectedIssueNumber = null;
+        fetchDevlogIssues(false);
+      }
 
       backdropEl.classList.add('is-open');
       backdropEl.setAttribute('aria-hidden', 'false');
 
       menuButtons.forEach((btn) => {
-        const isCurrent = btn.dataset.section === key;
-        btn.classList.toggle('is-active', isCurrent);
-        btn.setAttribute('aria-expanded', String(isCurrent));
+        const active = btn.dataset.tab === tabKey;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-expanded', String(active));
       });
+
+      renderDrawer();
     }
 
     menuButtons.forEach((btn) => {
-      btn.addEventListener('click', () => openSection(btn.dataset.section));
+      btn.addEventListener('click', () => openTab(btn.dataset.tab));
     });
 
-    closeModalBtn.addEventListener('click', closeModal);
-
-    // Clicking outside the modal card closes it
     backdropEl.addEventListener('click', (e) => {
-      if (e.target === backdropEl) {
-        closeModal();
-      }
+      if (e.target === backdropEl) closeDrawer();
     });
 
-    modalCardEl.addEventListener('click', (e) => e.stopPropagation());
+    panelEl.addEventListener('click', (e) => e.stopPropagation());
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeSection) {
-        closeModal();
+      if (e.key === 'Escape' && currentTab) {
+        closeDrawer();
       }
     });
 
     /* =========================================================================
-       3. HARDWARE TOGGLES (RAIN: NORMAL / LIGHT / OFF | PARALLAX: ON / OFF)
+       5. HARDWARE TOGGLES (RAIN: NORMAL -> LIGHT -> OFF | PARALLAX: ON / OFF)
        ========================================================================= */
     const RAIN_MODES = ['NORMAL', 'LIGHT', 'OFF'];
-    const state = {
-      rainModeIndex: 0,
-      parallaxEnabled: true,
-      targetMouseX: 0,
-      targetMouseY: 0,
-      smoothMouseX: 0,
-      smoothMouseY: 0
+    const bgState = {
+      rainIdx: 0,
+      parallax: true,
+      targetX: 0,
+      targetY: 0,
+      smoothX: 0,
+      smoothY: 0
     };
 
-    const rainToggleBtn = document.getElementById('toggle-rain');
-    const parallaxToggleBtn = document.getElementById('toggle-parallax');
+    const btnRain = document.getElementById('btn-rain');
+    const btnParallax = document.getElementById('btn-parallax');
 
-    rainToggleBtn.addEventListener('click', () => {
-      state.rainModeIndex = (state.rainModeIndex + 1) % RAIN_MODES.length;
-      const mode = RAIN_MODES[state.rainModeIndex];
-      rainToggleBtn.querySelector('.val').textContent = mode;
+    btnRain.addEventListener('click', () => {
+      bgState.rainIdx = (bgState.rainIdx + 1) % RAIN_MODES.length;
+      btnRain.querySelector('.val').textContent = RAIN_MODES[bgState.rainIdx];
       initRain();
     });
 
-    parallaxToggleBtn.addEventListener('click', () => {
-      state.parallaxEnabled = !state.parallaxEnabled;
-      parallaxToggleBtn.setAttribute('aria-pressed', String(state.parallaxEnabled));
-      parallaxToggleBtn.querySelector('.val').textContent = state.parallaxEnabled ? 'ON' : 'OFF';
-      if (!state.parallaxEnabled) {
-        state.targetMouseX = 0;
-        state.targetMouseY = 0;
+    btnParallax.addEventListener('click', () => {
+      bgState.parallax = !bgState.parallax;
+      btnParallax.setAttribute('aria-pressed', String(bgState.parallax));
+      btnParallax.querySelector('.val').textContent = bgState.parallax ? 'ON' : 'OFF';
+      if (!bgState.parallax) {
+        bgState.targetX = 0;
+        bgState.targetY = 0;
       }
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (!state.parallaxEnabled) return;
-      state.targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      state.targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (!bgState.parallax) return;
+      bgState.targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      bgState.targetY = (e.clientY / window.innerHeight - 0.5) * 2;
     });
 
     /* =========================================================================
-       4. CANVAS ENGINE: bg.png OVERSCAN WATERMARK HIDE + 1PX SUBTLE RAIN
+       6. FULLSCREEN CANVAS ENGINE: 1.12x WATERMARK-SAFE bg.png + 1PX SUBTLE RAIN
        ========================================================================= */
     const canvas = document.getElementById('noir-canvas');
     const ctx = canvas.getContext('2d', { alpha: false });
 
-    let viewW = 1280;
-    let viewH = 720;
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
 
-    // Load bg.png automatically; fallback renders if not found
     let bgImage = null;
     let bgLoaded = false;
+
     if (CUSTOM_BG_SRC) {
       const img = new Image();
       img.onload = () => {
@@ -913,83 +1716,96 @@
       img.src = CUSTOM_BG_SRC;
     }
 
-    // Offscreen low-res fallback cityscape (only used if bg.png is missing)
+    // Procedural Monochrome Low-Angle Cyberpunk Megastructure Fallback
     const fallbackCanvas = document.createElement('canvas');
     const fbCtx = fallbackCanvas.getContext('2d', { alpha: false });
 
-    function buildFallbackCityscape() {
-      const fw = 320;
-      const fh = 180;
+    function buildProceduralCityFallback() {
+      const fw = 480;
+      const fh = 270;
       fallbackCanvas.width = fw;
       fallbackCanvas.height = fh;
       fbCtx.imageSmoothingEnabled = false;
 
-      // Dark low-angle overcast sky
-      const grad = fbCtx.createLinearGradient(0, 0, 0, fh);
-      grad.addColorStop(0, '#0A0B0E');
-      grad.addColorStop(0.55, '#171A21');
-      grad.addColorStop(1, '#262B33');
-      fbCtx.fillStyle = grad;
+      // Overcast monochrome sky gradient
+      const sky = fbCtx.createLinearGradient(0, 0, 0, fh);
+      sky.addColorStop(0, '#0A0B0E');
+      sky.addColorStop(0.5, '#14161B');
+      sky.addColorStop(1, '#232730');
+      fbCtx.fillStyle = sky;
       fbCtx.fillRect(0, 0, fw, fh);
 
-      // Towering low-angle megastructures
-      const towers = [
-        { x: 18, w: 54, h: 168, c: '#11141A' },
-        { x: 84, w: 66, h: 174, c: '#161A22' },
-        { x: 160, w: 52, h: 158, c: '#13161D' },
-        { x: 222, w: 72, h: 176, c: '#0F1217' }
+      // Towering low-angle skyscrapers
+      const buildings = [
+        { x: 110, w: 68, h: 255, body: '#111318', edge: '#2E333D' },
+        { x: 188, w: 84, h: 266, body: '#161920', edge: '#464C59' },
+        { x: 282, w: 62, h: 242, body: '#12151B', edge: '#2E333D' },
+        { x: 356, w: 96, h: 268, body: '#0E1015', edge: '#3B414D' }
       ];
-      towers.forEach((t, idx) => {
-        fbCtx.fillStyle = t.c;
-        fbCtx.fillRect(t.x, fh - t.h, t.w, t.h);
-        fbCtx.fillStyle = '#2A2E37';
-        fbCtx.fillRect(t.x, fh - t.h, 2, t.h);
-        // Subtle monochrome windows
-        for (let wy = fh - t.h + 10; wy < fh - 20; wy += 7) {
-          for (let wx = t.x + 6; wx < t.x + t.w - 6; wx += 6) {
-            if (((wx * 13 + wy * 7 + idx * 19) % 11) > 7) {
-              fbCtx.fillStyle = ((wx + wy) % 3 === 0) ? '#7C828D' : '#3C414C';
+
+      buildings.forEach((b, idx) => {
+        fbCtx.fillStyle = b.body;
+        fbCtx.fillRect(b.x, fh - b.h, b.w, b.h);
+        fbCtx.fillStyle = b.edge;
+        fbCtx.fillRect(b.x, fh - b.h, 2, b.h);
+
+        // Pixel window grid
+        for (let wy = fh - b.h + 12; wy < fh - 16; wy += 6) {
+          for (let wx = b.x + 6; wx < b.x + b.w - 6; wx += 5) {
+            const hash = (wx * 17 + wy * 11 + idx * 23) % 13;
+            if (hash > 8) {
+              fbCtx.fillStyle = hash === 12 ? '#B8BEC9' : '#4A505E';
               fbCtx.fillRect(wx, wy, 2, 2);
             }
           }
         }
       });
 
-      // Overhead skybridges & pipes for low-angle depth
+      // Overhead industrial skybridges, ducts & cables
       fbCtx.fillStyle = '#0A0B0E';
-      fbCtx.fillRect(0, 52, fw, 6);
-      fbCtx.fillRect(0, 114, fw, 8);
-      fbCtx.fillStyle = '#2A2E37';
-      fbCtx.fillRect(0, 52, fw, 1);
-      fbCtx.fillRect(0, 114, fw, 1);
+      fbCtx.fillRect(90, 68, 390, 9);
+      fbCtx.fillRect(90, 152, 390, 11);
+      fbCtx.fillRect(90, 218, 390, 14);
+
+      fbCtx.fillStyle = '#3A404C';
+      fbCtx.fillRect(90, 68, 390, 1);
+      fbCtx.fillRect(90, 152, 390, 1);
+      fbCtx.fillRect(90, 218, 390, 1);
+
+      // Vertical lower-sector industrial framing pillars
+      fbCtx.fillStyle = '#0A0B0E';
+      fbCtx.fillRect(140, 0, 14, fh);
+      fbCtx.fillRect(425, 0, 18, fh);
+      fbCtx.fillStyle = '#2A2F3A';
+      fbCtx.fillRect(154, 0, 1, fh);
+      fbCtx.fillRect(424, 0, 1, fh);
     }
 
-    // Razor-thin 1px Rain System (NO ground line, NO splashes)
+    // 1px Subtle Rain System (NO ground line, NO splashes)
     let rainDrops = [];
 
     function initRain() {
       rainDrops = [];
-      const mode = RAIN_MODES[state.rainModeIndex];
+      const mode = RAIN_MODES[bgState.rainIdx];
       if (mode === 'OFF') return;
 
-      const density = mode === 'NORMAL' ? 0.14 : 0.065;
-      const count = Math.max(45, Math.min(220, Math.floor(viewW * density)));
+      const density = mode === 'NORMAL' ? 0.13 : 0.06;
+      const count = Math.max(50, Math.min(240, Math.floor(viewW * density)));
 
       for (let i = 0; i < count; i++) {
-        // 3 depth layers with subtle alpha between 0.12 and 0.34
-        const layer = i % 3;
-        const speed = layer === 0 ? 7.5 + Math.random() * 2.5
-                    : layer === 1 ? 11.5 + Math.random() * 3.0
+        const depth = i % 3;
+        const speed = depth === 0 ? 7.5 + Math.random() * 2.5
+                    : depth === 1 ? 11.5 + Math.random() * 3.0
                     : 15.5 + Math.random() * 3.5;
-        const len = layer === 0 ? 12 + Math.random() * 6
-                  : layer === 1 ? 18 + Math.random() * 8
+        const len = depth === 0 ? 12 + Math.random() * 6
+                  : depth === 1 ? 18 + Math.random() * 8
                   : 24 + Math.random() * 10;
-        const alpha = layer === 0 ? 0.12 + Math.random() * 0.05
-                    : layer === 1 ? 0.19 + Math.random() * 0.06
-                    : 0.27 + Math.random() * 0.07; // max 0.34
+        const alpha = depth === 0 ? 0.12 + Math.random() * 0.05
+                    : depth === 1 ? 0.19 + Math.random() * 0.06
+                    : 0.27 + Math.random() * 0.07; // 0.12 to 0.34
 
         rainDrops.push({
-          x: Math.random() * (viewW + 160) - 80,
+          x: Math.random() * (viewW + 180) - 90,
           y: Math.random() * viewH,
           speed,
           len,
@@ -999,9 +1815,8 @@
     }
 
     function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      viewW = Math.max(320, Math.floor(rect.width));
-      viewH = Math.max(240, Math.floor(rect.height));
+      viewW = Math.max(320, window.innerWidth);
+      viewH = Math.max(240, window.innerHeight);
       canvas.width = viewW;
       canvas.height = viewH;
       ctx.imageSmoothingEnabled = false;
@@ -1009,11 +1824,11 @@
     }
 
     /**
-     * Draws an image with cover-fit + 1.12 overscan zoom anchored at 35% / 35%
-     * so the bottom-right AI watermark is ALWAYS pushed outside canvas bounds,
-     * even at maximum mouse parallax offset.
+     * Renders background with 1.12x overscan anchored at (0.35, 0.35)
+     * and clamped ±14px parallax so any bottom-right watermark remains
+     * permanently outside the viewport.
      */
-    function drawCoverOverscan(sourceImg, srcW, srcH, parallaxX, parallaxY) {
+    function drawBackgroundOverscan(sourceImg, srcW, srcH, px, py) {
       const OVERSCAN = 1.12;
       const baseScale = Math.max(viewW / srcW, viewH / srcH);
       const drawW = srcW * baseScale * OVERSCAN;
@@ -1022,67 +1837,62 @@
       const extraW = drawW - viewW;
       const extraH = drawH - viewH;
 
-      // Anchor crop at 35% X, 35% Y (leaves 65% of overscan pushed off bottom-right)
-      const baseX = -extraW * 0.35;
-      const baseY = -extraH * 0.35;
+      // Focal anchor at (0.35, 0.35) -> pushes 65% of overscan off bottom-right
+      const anchorX = -extraW * 0.35;
+      const anchorY = -extraH * 0.35;
 
-      // Clamp parallax strictly within safe top-left margin so neither black edges
-      // nor the bottom-right watermark can ever enter the viewport
-      const maxShiftX = Math.min(18, extraW * 0.28);
+      // Max ±14px parallax clamped strictly inside safe margin
+      const maxShiftX = Math.min(14, extraW * 0.28);
       const maxShiftY = Math.min(14, extraH * 0.28);
 
-      const offsetX = Math.max(-maxShiftX, Math.min(maxShiftX, -parallaxX * maxShiftX));
-      const offsetY = Math.max(-maxShiftY, Math.min(maxShiftY, -parallaxY * maxShiftY));
+      const shiftX = Math.max(-maxShiftX, Math.min(maxShiftX, -px * maxShiftX));
+      const shiftY = Math.max(-maxShiftY, Math.min(maxShiftY, -py * maxShiftY));
 
-      const finalX = Math.round(baseX + offsetX);
-      const finalY = Math.round(baseY + offsetY);
+      const drawX = Math.round(anchorX + shiftX);
+      const drawY = Math.round(anchorY + shiftY);
 
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sourceImg, finalX, finalY, Math.ceil(drawW), Math.ceil(drawH));
+      ctx.drawImage(sourceImg, drawX, drawY, Math.ceil(drawW), Math.ceil(drawH));
     }
 
     function renderLoop() {
-      // Smooth parallax interpolation
-      state.smoothMouseX += (state.targetMouseX - state.smoothMouseX) * 0.06;
-      state.smoothMouseY += (state.targetMouseY - state.smoothMouseY) * 0.06;
+      bgState.smoothX += (bgState.targetX - bgState.smoothX) * 0.06;
+      bgState.smoothY += (bgState.targetY - bgState.smoothY) * 0.06;
 
-      const px = state.parallaxEnabled ? state.smoothMouseX : 0;
-      const py = state.parallaxEnabled ? state.smoothMouseY : 0;
+      const px = bgState.parallax ? bgState.smoothX : 0;
+      const py = bgState.parallax ? bgState.smoothY : 0;
 
-      // Clear background
       ctx.fillStyle = '#0A0B0E';
       ctx.fillRect(0, 0, viewW, viewH);
 
-      // Draw bg.png (or fallback cityscape) with 1.12x overscan & watermark-safe crop
       if (bgLoaded && bgImage) {
-        drawCoverOverscan(bgImage, bgImage.naturalWidth, bgImage.naturalHeight, px, py);
+        drawBackgroundOverscan(bgImage, bgImage.naturalWidth, bgImage.naturalHeight, px, py);
       } else {
-        drawCoverOverscan(fallbackCanvas, fallbackCanvas.width, fallbackCanvas.height, px, py);
+        drawBackgroundOverscan(fallbackCanvas, fallbackCanvas.width, fallbackCanvas.height, px, py);
       }
 
-      // Draw Razor-Thin 1px Diagonal Rain (Seamless fall past bottom edge, NO floor/splashes)
-      if (RAIN_MODES[state.rainModeIndex] !== 'OFF') {
+      // 1px Diagonal Rain (No ground line, no splashes)
+      if (RAIN_MODES[bgState.rainIdx] !== 'OFF') {
         ctx.lineWidth = 1;
-        const windRatio = -0.18; // subtle diagonal slant
+        const slant = -0.17;
 
         for (let i = 0; i < rainDrops.length; i++) {
-          const d = rainDrops[i];
-          d.x += d.speed * windRatio;
-          d.y += d.speed;
+          const drop = rainDrops[i];
+          drop.x += drop.speed * slant;
+          drop.y += drop.speed;
 
-          // Seamless respawn only after passing completely below the bottom edge
-          if (d.y - d.len > viewH) {
-            d.y = -d.len - Math.random() * 60;
-            d.x = Math.random() * (viewW + 180) - 40;
+          if (drop.y - drop.len > viewH) {
+            drop.y = -drop.len - Math.random() * 60;
+            drop.x = Math.random() * (viewW + 180) - 40;
           }
-          if (d.x < -60) {
-            d.x = viewW + 60;
+          if (drop.x < -60) {
+            drop.x = viewW + 60;
           }
 
-          ctx.strokeStyle = `rgba(242, 244, 248, ${d.alpha.toFixed(2)})`;
+          ctx.strokeStyle = `rgba(225, 232, 240, ${drop.alpha.toFixed(2)})`;
           ctx.beginPath();
-          ctx.moveTo(Math.round(d.x) + 0.5, Math.round(d.y));
-          ctx.lineTo(Math.round(d.x - d.len * windRatio) + 0.5, Math.round(d.y - d.len));
+          ctx.moveTo(Math.round(drop.x) + 0.5, Math.round(drop.y));
+          ctx.lineTo(Math.round(drop.x - drop.len * slant) + 0.5, Math.round(drop.y - drop.len));
           ctx.stroke();
         }
       }
@@ -1092,9 +1902,11 @@
 
     window.addEventListener('resize', resizeCanvas);
     window.onload = () => {
-      buildFallbackCityscape();
+      buildProceduralCityFallback();
       resizeCanvas();
       requestAnimationFrame(renderLoop);
+      // Pre-fetch Devlog issue count badge on initial page load
+      fetchDevlogIssues(false);
     };
   </script>
 </body>
